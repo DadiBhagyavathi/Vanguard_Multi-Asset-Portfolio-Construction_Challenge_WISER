@@ -399,6 +399,9 @@ The 11-minute system demonstration and code walkthrough is hosted on Google Driv
 
 ## 👥 Team
 
+- **Dadi Bhagyavathi**
+- **Kota Vasu Desik**
+
 **WISER Global Quantum + AI Program 2026**
 Industry Partner: **Vanguard**
 
