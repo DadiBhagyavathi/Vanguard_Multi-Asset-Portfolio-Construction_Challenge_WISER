@@ -142,8 +142,8 @@ Quantum-Portfolio-Optimization-WISER/
 ### Step 1 — Clone and Set Up
 
 ```bash
-git clone https://github.com/<your-username>/Quantum-Portfolio-Optimization-WISER.git
-cd Quantum-Portfolio-Optimization-WISER
+git clone https://github.com/DadiBhagyavathi/Vanguard_Multi-Asset-Portfolio-Construction_Challenge_WISER.git
+cd Vanguard_Multi-Asset-Portfolio-Construction_Challenge_WISER
 ```
 
 Create and activate the virtual environment:
@@ -349,8 +349,8 @@ Full API docs at `http://localhost:8000/docs` when the backend is running.
 | D7 | Portfolio Co-Pilot | ✅ Complete | `copilot/` (React + FastAPI) |
 | D8 | Working demonstration | ✅ Complete | Live web app + demo video |
 | D9 | GitHub repository | ✅ Complete | This repository |
-| D10 | Presentation | 📁 Add your PPT | `presentation/` |
-| D11 | Research paper | 📁 Add your PDF | `paper/` |
+| D10 | Presentation | ✅ Complete | [WISER_Vanguard_Project_PPT.pptx](presentation/PPT/WISER_Vanguard_Project_PPT.pptx) |
+| D11 | Research paper | ✅ Complete | [WISER_2026_Project_Challenge_Paper(Vanguard).pdf](paper/My_Research_Paper/WISER_2026_Project_Challenge_Paper(Vanguard).pdf) |
 
 ---
 
@@ -365,37 +365,35 @@ Full API docs at `http://localhost:8000/docs` when the backend is running.
 | **Code quality** | 265 passing tests, modular architecture, type hints throughout |
 | **Explainability** | Every allocation decision explained in natural language via `ExplanationEngine` |
 | **Prototype** | Full 5-page web app with real-time optimization, charts, and export |
-| **Presentation** | Add your slides to `presentation/` |
+| **Presentation** | Complete slides in `presentation/PPT/` |
 
 ---
 
-## 📁 Adding Your Own Content
+## 📊 Application Screenshots
 
-### Screenshots (after running the app)
-Take screenshots of each page and save them to:
-```
-demo/screenshots/dashboard.png
-demo/screenshots/portfolio_builder.png
-demo/screenshots/comparison.png
-demo/screenshots/charts.png
-demo/screenshots/ai_explanation.png
-```
+Here are the interface previews of the Portfolio Co-Pilot application:
 
-### 🎥 Project Video Demonstration
+### 1. Market Intelligence Dashboard
+![Market Intelligence Dashboard](demo/screenshots/dashboard.png)
+
+### 2. Quantum Portfolio Builder
+![Quantum Portfolio Builder](demo/screenshots/portfolio_builder.png)
+
+### 3. Solver Comparison Dashboard
+![Solver Comparison Dashboard](demo/screenshots/comparison.png)
+
+### 4. Interactive Analytics & Frontier Charts
+![Interactive Analytics & Frontier Charts](demo/screenshots/charts.png)
+
+### 5. Explainability & AI Co-Pilot
+![Explainability & AI Co-Pilot](demo/screenshots/ai_explanation.png)
+
+---
+
+## 🎥 Project Video Demonstration
+
 The 11-minute system demonstration and code walkthrough is hosted on Google Drive for high-quality streaming:
 👉 **[Watch the Portfolio Co-Pilot Video Demonstration (Google Drive)](https://drive.google.com/file/d/124rgH4lQunjtT_PNYsDdfg6R3ihD8L2P/view?usp=sharing)**
-
-### Presentation Slides
-Save your PowerPoint/PDF to:
-```
-presentation/PPT/WISER_Vanguard_Quantum_Portfolio.pptx
-```
-
-### Research Paper
-Save your paper PDF to:
-```
-paper/quantum_portfolio_optimization.pdf
-```
 
 ---
 
