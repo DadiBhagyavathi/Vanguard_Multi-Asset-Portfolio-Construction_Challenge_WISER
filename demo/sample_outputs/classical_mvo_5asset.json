@@ -1,0 +1,31 @@
+{
+  "solver": "MeanVariance",
+  "assets": [
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "GOOGL",
+    "JPM"
+  ],
+  "weights": [
+    0.39999999795407043,
+    0.1757643197503362,
+    0.3999999996938208,
+    0.024235611376559597,
+    7.12252130945036e-08
+  ],
+  "metrics": {
+    "expected_return": 0.335492,
+    "volatility": 0.300404,
+    "sharpe_ratio": 0.98365,
+    "variance": 0.090242,
+    "diversification_ratio": 1.173949,
+    "herfindahl_index": 0.35148,
+    "n_assets_selected": 4
+  },
+  "metadata": {
+    "status": "optimal",
+    "elapsed_sec": 0.02251720000003843,
+    "risk_aversion": 0.5
+  }
+}

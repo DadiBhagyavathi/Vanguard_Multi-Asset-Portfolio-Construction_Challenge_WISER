@@ -1,0 +1,6 @@
+configuration,ising_energy,qubo_energy,energy_diff,n_spins_up,n_spins_down
+all_up   (+1),0.0,0.0,84.39870861,40,0
+all_down (-1),719.783058,719.783058,84.39870861,0,40
+alternating,33.81905,33.81905,84.39870861,20,20
+random_seed42,-164.541725,-164.541725,84.39870861,23,17
+best_sampled,-207.903653,-207.903653,84.39870861,28,12

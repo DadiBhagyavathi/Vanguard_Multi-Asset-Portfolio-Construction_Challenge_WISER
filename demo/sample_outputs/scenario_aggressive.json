@@ -1,0 +1,38 @@
+{
+  "scenario": "aggressive",
+  "risk_aversion": 0.1,
+  "solver": "MeanVariance",
+  "assets": [
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "GOOGL",
+    "JPM",
+    "SPY",
+    "GLD",
+    "TLT",
+    "VNQ",
+    "USO"
+  ],
+  "weights": [
+    0.39999999346593546,
+    0.1999999043788638,
+    0.39999999994333585,
+    7.629319862671633e-08,
+    1.58106804722569e-08,
+    4.6518885446413694e-09,
+    2.8140823004200876e-09,
+    6.906073559947297e-10,
+    1.9514075907158808e-09,
+    0.0
+  ],
+  "metrics": {
+    "expected_return": 0.335626,
+    "volatility": 0.300903,
+    "sharpe_ratio": 0.982463,
+    "variance": 0.090543,
+    "diversification_ratio": 1.170572,
+    "herfindahl_index": 0.36,
+    "n_assets_selected": 3
+  }
+}

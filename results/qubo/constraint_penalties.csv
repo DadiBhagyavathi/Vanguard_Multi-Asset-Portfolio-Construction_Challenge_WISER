@@ -1,0 +1,4 @@
+constraint,coefficient,form,target,satisfied_when
+budget,10.0,A·(Σwᵢ−1)²,Σwᵢ = 1.0,penalty = 0
+cardinality,10.0,B·(Σzᵢ−K)²,Σzᵢ = 5,penalty = 0
+max_weight,5.0,C·Σᵢ(wᵢ−w_max)²,wᵢ ≤ 0.2,penalty = 0

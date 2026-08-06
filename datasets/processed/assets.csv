@@ -1,0 +1,11 @@
+Ticker,Asset_Name,Asset_Class,Sector,Exchange
+AAPL,Apple Inc.,Equity,Technology,NASDAQ
+MSFT,Microsoft Corp.,Equity,Technology,NASDAQ
+NVDA,NVIDIA Corp.,Equity,Technology,NASDAQ
+GOOGL,Alphabet Inc.,Equity,Communication,NASDAQ
+JPM,JPMorgan Chase & Co.,Equity,Financials,NYSE
+SPY,SPDR S&P 500 ETF,ETF,Broad Market,NYSE
+GLD,SPDR Gold Shares,Commodity ETF,Commodities,NYSE
+TLT,iShares 20+ Year Treasury,Bond ETF,Fixed Income,NASDAQ
+VNQ,Vanguard Real Estate ETF,REIT ETF,Real Estate,NYSE
+USO,United States Oil Fund,Commodity ETF,Energy,NYSE

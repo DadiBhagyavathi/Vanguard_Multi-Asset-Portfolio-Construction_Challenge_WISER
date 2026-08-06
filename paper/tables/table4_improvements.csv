@@ -1,0 +1,6 @@
+Improvement,Reference,Effect,Applied
+Warm-start initialization,Egger et al. 2021,~30% fewer COBYLA iterations,Yes
+Adaptive penalty coefficients,Spectral norm scaling,Constraints dominate at any scale,Yes
+Multi-start COBYLA (3 starts),—,Escapes local minima,Yes
+Portfolio repair,—,Guarantees feasible weights,Yes
+Explainable summary,—,Human-readable decision log,Yes

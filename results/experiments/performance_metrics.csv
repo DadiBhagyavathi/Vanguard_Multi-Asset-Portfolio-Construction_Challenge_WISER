@@ -1,0 +1,4 @@
+solver,expected_return,volatility,sharpe_ratio,diversification_ratio,weight_sum,max_weight,n_assets_selected
+Classical,0.290831,0.236301,1.061490,1.335996,1.000000,0.400000,4
+Standard QAOA,0.335141,0.424453,0.695343,1.314524,2.000000,0.500000,5
+Improved QAOA,0.276640,0.226633,1.044155,1.334724,1.000000,0.333333,3

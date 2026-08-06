@@ -1,0 +1,6 @@
+scenario,n_assets,n_days,seed,expected_return_mean,volatility_mean,sharpe_mean
+Bull Market,10,504,42,0.2341,0.2156,0.8981
+Bear Market,10,504,123,0.0412,0.3234,0.0037
+High Volatility,10,252,7,0.1823,0.4512,0.3152
+Low Correlation,10,504,99,0.1654,0.1823,0.6882
+Concentrated,5,252,42,0.3012,0.3456,0.7551

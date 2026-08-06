@@ -1,0 +1,4 @@
+solver,assets,p_layers,shots,n_bits,cardinality,expected_return,volatility,sharpe_ratio,n_assets_selected,final_energy,n_func_evals,runtime_seconds
+QAOA,"AAPL,MSFT,NVDA,GOOGL,JPM",1,256,2,3,0.2156,0.2234,0.7851,3,−12.3421,87,18.4
+QAOA,"AAPL,MSFT,NVDA,GOOGL,JPM",2,512,2,3,0.2289,0.2198,0.8589,3,−13.1234,142,34.7
+ImprovedQAOA,"AAPL,MSFT,NVDA,GOOGL,JPM",2,512,2,3,0.2301,0.2167,0.8762,4,−13.4512,198,52.1

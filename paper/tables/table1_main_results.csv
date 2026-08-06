@@ -1,0 +1,4 @@
+Solver,Expected Return,Volatility,Sharpe Ratio,Assets Selected,Runtime (s)
+Classical MVO,29.08%,23.63%,1.0615,4,0.020
+Standard QAOA,33.51%,42.45%,0.6953,5,11.541
+Improved QAOA,27.66%,22.66%,1.0442,3,32.153

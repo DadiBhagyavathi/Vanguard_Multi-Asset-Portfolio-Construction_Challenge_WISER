@@ -1,0 +1,35 @@
+{
+  "solver": "Classical MVO",
+  "runtime_seconds": 0.0202,
+  "metrics": {
+    "expected_return": 0.290831,
+    "volatility": 0.236301,
+    "sharpe_ratio": 1.06149,
+    "diversification_ratio": 1.335996,
+    "n_assets_selected": 4
+  },
+  "weights": [
+    0.189381,
+    0.0,
+    0.4,
+    0.0,
+    0.100976,
+    0.0,
+    0.309643,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "assets": [
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "GOOGL",
+    "JPM",
+    "SPY",
+    "GLD",
+    "TLT",
+    "VNQ",
+    "USO"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "solver": "QAOA",
+  "runtime_seconds": 11.5408,
+  "metrics": {
+    "expected_return": 0.335141,
+    "volatility": 0.424453,
+    "sharpe_ratio": 0.695343,
+    "diversification_ratio": 1.314524,
+    "n_assets_selected": 5
+  },
+  "weights": [
+    0.5,
+    0.5,
+    0.0,
+    0.5,
+    0.0,
+    0.25,
+    0.0,
+    0.0,
+    0.0,
+    0.25
+  ],
+  "assets": [
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "GOOGL",
+    "JPM",
+    "SPY",
+    "GLD",
+    "TLT",
+    "VNQ",
+    "USO"
+  ]
+}

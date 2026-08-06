@@ -1,0 +1,4 @@
+solver,expected_return_pct,volatility_pct,sharpe_ratio,n_assets,runtime_seconds,cardinality_K,p_layers,shots
+Classical MVO,29.08,23.63,1.0615,4,0.075,—,—,—
+Standard QAOA,33.51,42.45,0.6953,5,14.94,3,1,256
+Improved QAOA,23.10,18.81,1.0151,4,32.92,3,1,256

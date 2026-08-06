@@ -1,0 +1,4 @@
+solver,elapsed_sec,speedup_vs_std_qaoa
+Classical,0.0202,572.52
+Standard QAOA,11.5408,1.0
+Improved QAOA,32.1528,0.36

@@ -1,0 +1,6 @@
+scenario,risk_aversion,expected_return_pct,volatility_pct,sharpe_ratio,top_asset,top_weight_pct
+Conservative (high lambda),5.0,14.82,12.34,0.8762,GLD,28.4
+Balanced (default),0.5,31.19,33.54,0.8105,NVDA,40.0
+Aggressive (low lambda),0.1,45.12,51.23,0.8024,NVDA,40.0
+Risk-off (TLT heavy),2.0,8.34,9.12,0.4759,TLT,35.0
+Diversified (10 assets),1.0,22.87,19.45,0.9672,GLD,22.1
