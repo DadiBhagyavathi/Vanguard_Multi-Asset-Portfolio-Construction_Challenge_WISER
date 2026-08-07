@@ -350,7 +350,7 @@ Full API docs at `http://localhost:8000/docs` when the backend is running.
 | D8 | Working demonstration | ✅ Complete | Live web app + demo video |
 | D9 | GitHub repository | ✅ Complete | This repository |
 | D10 | Presentation | ✅ Complete | [WISER_Vanguard_Project_PPT.pptx](presentation/PPT/WISER_Vanguard_Project_PPT.pptx) |
-| D11 | Research paper | ✅ Complete | [WISER_2026_Project_Challenge_Paper(Vanguard).pdf](paper/My_Research_Paper/WISER_2026_Project_Challenge_Paper(Vanguard).pdf) |
+| D11 | Research paper | ✅ Complete | [Hybrid_QAOA_Portfolio_Optimization_Paper.pdf](paper/My_Research_Paper/Hybrid_QAOA_Portfolio_Optimization_Paper.pdf) |
 
 ---
 
