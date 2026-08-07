@@ -399,8 +399,19 @@ The 11-minute system demonstration and code walkthrough is hosted on Google Driv
 
 ## 👥 Team
 
-- **Dadi Bhagyavathi**
-- **Kota Vasu Desik**
+### Team Name: **DBQI**
+
+1. **Dadi Bhagyavathi**
+   * **Email**: dadilakshminarayana9@gmail.com
+   * **Institution**: Prasad V Potluri Siddhartha Institute Of Technology, India
+   * **Roles**: Research, Coding, Data Analysis, Mathematical Modeling, Project Management, Presentation Development, Web Application Development. 
+   * **Description**: Led the hybrid classical-quantum solver integration, developed the FastAPI optimization backend endpoints, and formulated the active-set portfolio repair algorithms.
+
+2. **Vasu Desik Kota**
+   * **Email**: vdesik24@gmail.com
+   * **Institution**: University of Europe for Applied Sciences, Germany - India
+   * **Roles**: Research, Coding, Design, Frontend Interface Design, QUBO compilation, and Literature Synthesis.
+   * **Description**: Architected the React user interface, designed the charts dashboards, mapped constraint bounds to penalty Hamiltonian coefficients, and led the final paper draft formatting.
 
 **WISER Global Quantum + AI Program 2026**
 Industry Partner: **Vanguard**
