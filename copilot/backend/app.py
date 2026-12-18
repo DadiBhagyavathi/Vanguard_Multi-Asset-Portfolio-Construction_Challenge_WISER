@@ -171,11 +171,11 @@ def _generate_local_fallback_explanation(solver_name: str, solution: PortfolioSo
         )
     else:  # improved-qaoa
         process_desc = (
-            "The optimization was performed using the Improved Hybrid QAOA solver, incorporating five key technical improvements: "
-            "(1) Warm-start initialization from classical MVO weights (Egger et al. 2021) to seed initial quantum rotation parameters; "
-            "(2) Adaptive penalty coefficients scaled dynamically to the spectral norm of the risk sub-matrix, ensuring constraints "
-            "always dominate; (3) Multi-start parameter search to escape local minima; (4) Post-optimization portfolio repair to enforce "
-            "feasibility; and (5) Structured explainability. The formulation mapped the continuous space into a QUBO and Ising Hamiltonian, "
+            "The optimization was performed using the Improved Hybrid QAOA solver, incorporating five key technical adjustments: "
+            "(1) Heuristic starting angles derived from the classical MVO max weight (note: starting angles only, not Egger et al. 2021 state warm-start); "
+            "(2) Adaptive penalty coefficients computed from the single-asset objective improvement bound; "
+            "(3) Multi-start parameter search to escape local minima; (4) Post-optimization portfolio repair to enforce "
+            "feasibility (with raw_feasible logged before repair); and (5) Structured explainability. The formulation mapped the continuous space into a QUBO and Ising Hamiltonian, "
             f"which was optimized over {solution.metadata.get('n_starts', 3)} independent runs."
         )
 
@@ -860,10 +860,10 @@ def get_explanation(solver: str) -> dict:
             "name": "Improved Hybrid QAOA",
             "description": dynamic_desc,
             "strengths": [
-                "Better convergence via warm-start (Egger 2021)",
-                "Constraint satisfaction via adaptive penalties",
+                "Heuristic starting angles from classical max weight",
+                "Constraint penalties sized from objective improvement bound",
                 "Escapes local minima via multi-start",
-                "Guaranteed feasible output via repair",
+                "Guaranteed feasible output via post-hoc repair (raw_feasible logged)",
                 "Full explainability of every decision",
             ],
             "limitations": [
@@ -997,8 +997,8 @@ Answer the user's question directly, clearly, and concisely (using markdown). Re
                 f"- **Cardinality Penalty (B)**: {solution.metadata.get('penalties', [10.0, 10.0])[1]}\n"
                 f"- **Max-Weight Penalty (C)**: {solution.metadata.get('penalties', [10.0, 10.0, 5.0])[2]}\n\n"
                 f"The constraints are mapped to quadratic penalties in the Q matrix. For example, the budget constraint is "
-                f"encoded as A * (sum(w) - 1)^2. In Hybrid QAOA, these penalty strengths are set proportional to the spectral norm "
-                f"of the risk matrix, guaranteeing that feasibility dominates the optimization search landscape."
+                f"encoded as A * (sum(w) - 1)^2. In Improved QAOA, these penalty strengths are computed from the single-asset "
+                f"objective improvement bound without an artificial 1.0 floor."
             )
             
     elif "ising" in msg or "hamiltonian" in msg or "spin" in msg:
@@ -1033,9 +1033,9 @@ Answer the user's question directly, clearly, and concisely (using markdown). Re
                 f"- **COBYLA Random Starts**: {starts_val}\n"
                 f"- **Warm-Start Applied**: {solution.metadata.get('use_warm_start', False)}\n"
                 f"- **Portfolio Repair Applied**: {solution.metadata.get('use_repair', False)}\n\n"
-                f"The QAOA circuit prepares the state |ψ(γ,β)⟩ = U_B(β) U_C(γ) |+⟩. In Hybrid QAOA, the initial state is biased "
-                f"towards the classical MVO weights using Egger et al. (2021) strategy, while a portfolio repair mechanism "
-                f"projects the final measured bitstring back onto the feasible portfolio simplex, correcting any constraint violations."
+                f"The QAOA circuit prepares the state |ψ(γ,β)⟩ = U_B(β) U_C(γ) |+⟩. In Improved QAOA, starting COBYLA angles "
+                f"are seeded heuristically from classical MVO max weight, while a portfolio repair mechanism "
+                f"projects the final measured bitstring onto the feasible portfolio simplex and logs raw_feasible before repair."
             )
             
     else:

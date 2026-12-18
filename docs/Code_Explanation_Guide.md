@@ -106,7 +106,7 @@ Here are the key directories and files where all the work happens:
         total = w.sum()
         return w / total
     ```
-*   **Why we did this**: Because quantum measurements are probabilistic, even the best circuit can output an infeasible portfolio. This function mathematically projects the output onto the constraint boundaries, guaranteeing **100% feasibility** every single run.
+*   **Why we did this**: Because quantum measurements in the legacy 20-qubit QUBO often violate budget and cardinality constraints, `repair_weights()` projects the decoded weights onto the feasible simplex post-hoc (while `raw_feasible` in metadata records whether the raw bitstring was actually feasible before repair).
 
 ---
 

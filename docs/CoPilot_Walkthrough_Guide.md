@@ -65,7 +65,7 @@ Follow this script step-by-step while projecting your screen to the judges:
     > 
     > *When we click 'Compare All', the application runs the continuous classical model, standard QAOA, and our Improved QAOA. Notice that the green banner designates **Classical MVO** as the overall 'Best Solver' with a Sharpe ratio of **0.9837**.*
     > 
-    > *This is mathematically correct: Classical MVO operates on a continuous search space and serves as our absolute theoretical limit. Standard QAOA is disqualified and ranked last. If we examine its weights, they sum to **150%**, violating our capital budget. Our **Improved QAOA** stands out as the quantum winner: it respects all budget limits and cardinality caps, achieving a Sharpe ratio of **0.9308**—within **5.2%** of the classical ceiling."*
+    > *This is mathematically correct: Classical MVO solves the continuous relaxation without a cardinality constraint. Standard QAOA is disqualified and ranked last because its raw weights violate the capital budget (e.g., summing to 150–200%). Improved QAOA returns a feasible portfolio after classical post-processing repair (`raw_feasible` is logged in metadata so repair is transparent)."*
 
 ---
 

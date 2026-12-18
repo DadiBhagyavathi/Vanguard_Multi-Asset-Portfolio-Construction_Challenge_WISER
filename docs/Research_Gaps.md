@@ -7,7 +7,7 @@ This document identifies open problems in quantum portfolio optimization that th
 ### Gap 1 — Penalty Coefficient Sensitivity
 Most QUBO formulations use hand-tuned penalty coefficients `A` and `B`. There is no systematic method for selecting these values to guarantee constraint satisfaction without degrading solution quality.
 
-**Our approach:** Adaptive penalty scheduling based on constraint violation feedback during QAOA optimization.
+**Our approach:** Objective-bound penalty sizing (`penalty_mult * (max|mu|/K + lam * max_i sum_j |Sigma_ij| / K^2)`) in `selection_qubo.py` and `improved_qaoa.py`, ensuring constraint violations cost more than any single-asset improvement without hard-coded floors. Additionally, the `xy` mixer variant eliminates the cardinality penalty inside the ideal subspace.
 
 ---
 

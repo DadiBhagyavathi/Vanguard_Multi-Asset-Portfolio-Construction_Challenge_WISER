@@ -121,13 +121,13 @@ Standard QAOA in literature gets lost in the static and has a **$0.00\%$ feasibi
     *   *Analogy*: Instead of starting to search for the radio station by turning the dials randomly, we look at a map of where the closest radio tower is (the classical continuous solution) and point the antenna in that direction first.
     *   *Code*: We compute continuous weights using CVXPY first, then initialize the qubits with rotation angles $\theta_i = 2 \arcsin(\sqrt{w_i^{\text{class}}})$.
 2.  **Adaptive Penalties (Volume Control)**: 
-    *   *Analogy*: If the classroom teacher's penalty is too quiet (low coefficients), students ignore it. If it is too loud (high coefficients), students get too scared to move. We set the penalty volume to be *just right*.
-    *   *Code*: Penalty coefficients are dynamically scaled to 3x the spectral norm of the risk covariance matrix ($3 \cdot ||\Sigma||_2$).
+    *   *Analogy*: If the classroom teacher's penalty is too quiet (low coefficients), students ignore it. If it is too loud (high coefficients), students get too scared to move. We set the penalty volume from the mathematical bound on how much one asset flip can improve the objective.
+    *   *Code*: `compute_selection_penalty()` uses `penalty_mult * (max|mu|/K + lam * max_row_sum(|Sigma|)/K^2)`.
 3.  **Multi-Start COBYLA (Rerouting GPS)**: 
-    *   *Analogy*: If your GPS gets stuck in a traffic jam (local minimum), you restart it and try a different starting point. We run the tuning loop 5 times from different starting positions to guarantee the global optimum.
-4.  **Active-Set Simplex Repair (The Parent Check)**: 
+    *   *Analogy*: If your GPS gets stuck in a traffic jam (local minimum), you restart it and try a different starting point. We run the tuning loop multiple times from different starting positions.
+4.  **Active-Set Simplex Repair (The Parent Check) & Select-K XY Mixer**: 
     *   *Analogy*: A child is asked to build a tower of exactly 3 blocks, but they make a mistake and use 5 blocks. A parent walks over, removes the 2 extra blocks, and stacks the remaining 3 blocks perfectly. 
-    *   *Code*: If the quantum measurement outputs an infeasible portfolio (e.g. weights sum to 150%), our `repair_weights` function sorts the weights, keeps only the top $K$ assets, clips them at the max weight limit ($40\%$), and normalizes them to sum to exactly 100%. **This guarantees 100% feasibility.**
+    *   *Code*: In the legacy 20-qubit solver, raw outputs are often infeasible (`sum = 1.75–2.00`), so `repair_weights` projects them back onto the feasible simplex (and records `raw_feasible=False`). In the new 10-qubit `SelectKQAOASolver(variant="xy")`, the Dicke + XY ring mixer keeps `K=3` natively on ideal simulators, and `allocate_subset()` solves exact weights with CVXPY.
 5.  **Explainability Engine (The Translator)**: 
     *   *Analogy*: Translating code into a clear letter. Instead of showing the investor binary codes, the engine explains the financial rationale in plain English.
 
@@ -137,17 +137,17 @@ Standard QAOA in literature gets lost in the static and has a **$0.00\%$ feasibi
 
 When presenting to the officials, use these three strategies to secure a high score:
 
-### Strategy 1: The "Teacher vs. Student" Pitch
-Do not try to argue that your quantum computer "beat" the classical computer in Sharpe ratio. Instead, pitch it like this:
-> *"The continuous **Classical MVO** acts as our 'Teacher'. Because it operates in a continuous space, it sets the absolute global mathematical ceiling (Sharpe ratio: **1.0615**).*
+### Strategy 1: Honest Comparison Against Fair Baselines
+Do not claim that post-repair legacy 20-qubit QAOA "strictly enforces $K$" on its own, and do not call continuous Markowitz a "ceiling" without noting it drops the $K=3$ rule:
+> *"The continuous **Classical MVO** is the unconstrained continuous relaxation (no $K=3$ limit, Sharpe **1.0615**). For a fair $K=3$ comparison, **Brute-Force Best $K=3$** achieves Sharpe **1.0547** and **Random Feasible $K=3$** averages **0.5648 ± 0.3381**.*
 > 
-> *Standard QAOA fails the exam completely with a **0.00% feasibility rate** because it violates the cash budget and takes unauthorized leverage.*
+> *Legacy 20-qubit Standard QAOA fails constraint checks (`weights sum to 2.0000`, unranked), and legacy Improved QAOA also emits an infeasible raw bitstring (`sum = 1.7500`) before classical repair.*
 > 
-> *Our **Improved Hybrid QAOA** is the 'A+ Student'. It strictly respects all cash and holding limits (100% feasibility) and achieves a Sharpe ratio of **1.0442**—closing **95.3%** of the optimality gap to the classical benchmark. This proves that our hybrid updates make quantum optimization practically usable."*
+> *Our new 10-qubit **Select-K QAOA (`xy` ring mixer)** preserves $K=3$ natively in ideal simulation (`100%` raw feasibility) and achieves a shortlist-winner Sharpe of **1.0143 ± 0.0637** (**91.7%** of the Sharpe gap above random feasible via top-5 CVXPY allocation), though raw QAOA energy at shallow $p \in \{1..4\}$ remains near random (`AR ≈ 0.05`)."*
 
 ### Strategy 2: Defending the "Best Solver" Ranking
-If a judge asks: *"Why does your dashboard list Classical MVO as the Best Solver instead of your quantum algorithm?"*
-> **Your Answer**: *"That is mathematically correct and represents scientific honesty. Classical MVO solves the continuous relaxation of the problem, which has infinite precision. Quantum algorithms must discretize the search space into binary variables, which inherently introduces an approximation gap. By showing Classical MVO as the benchmark ceiling, and showing that our Improved QAOA sits right next to it while Standard QAOA is disqualified for budget violations, we prove that our quantum algorithm is working exactly as intended."*
+If a judge asks: *"Why does Classical MVO or Brute-Force rank above your quantum algorithm?"*
+> **Your Answer**: *"That is scientific honesty. Classical MVO solves the continuous relaxation without cardinality constraints, and at $n=10, K=3$ exact classical brute force only has $\binom{10}{3}=120$ subsets (~1.2s). We benchmark QAOA on a small tractable universe to validate the Select-K + XY mixer + CVXPY pipeline and measure its raw feasibility and approximation ratio honestly."*
 
 ---
 

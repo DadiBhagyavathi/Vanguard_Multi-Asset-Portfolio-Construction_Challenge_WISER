@@ -39,15 +39,29 @@ The WISER × Vanguard challenge asked us to build a system that:
 
 ## 📊 Key Results
 
-We tested all three solvers on a 10-asset universe (AAPL, MSFT, NVDA, GOOGL, JPM, SPY, GLD, TLT, VNQ, USO) with risk aversion $\lambda = 2.0$:
+We tested our solvers on a 10-asset universe (AAPL, MSFT, NVDA, GOOGL, JPM, SPY, GLD, TLT, VNQ, USO) with risk aversion $\lambda = 2.0$, target cardinality $K=3$, and max weight $40\%$ (`results/experiments/benchmark_summary.md`, 20 seeds per QAOA depth):
 
-| Solver | Expected Return | Volatility | Sharpe Ratio | Runtime | Assets Selected |
-|---|---|---|---|---|---|
-| **Classical MVO** | 29.08% | 23.63% | **1.0615** | 0.020s | 4 / 10 |
-| Standard QAOA | 33.51% | 42.45% | 0.6953 | 11.541s | 5 / 10 |
-| **Improved QAOA (Ours)** | 27.66% | 22.66% | **1.0442** | 32.153s | **3 / 10** |
+| Solver | Scope / Raw Feasibility | Sharpe Ratio | Utility |
+|---|---|---|---|
+| **Classical MVO** | Continuous relaxation, no cardinality limit (4 assets) | **1.0615** | 0.179155 |
+| **Brute-Force Best $K=3$** | Exact optimum over $\binom{10}{3}=120$ subsets (`AAPL, NVDA, GLD`) | **1.0547** | 0.177760 |
+| Random Feasible $K=3$ | Uniform random $K=3$ + exact CVXPY weights (20 seeds) | 0.5648 ± 0.3381 | 0.082896 ± 0.052004 |
+| Legacy Standard QAOA (20q) | **Infeasible**: raw weights sum to `2.0000` (not ranked) | — | — |
+| Legacy Improved QAOA (20q) | Raw infeasible (`sum=1.7500`, `repair_max_delta=0.417`) | 1.0442 (post-repair) | — |
+| **Select-K QAOA (`penalty_x`, 10q)** | `p=3` raw feasibility `41.8% ± 6.7%`, `P(best)=0.57%` | 0.9984 ± 0.0561 | gap 0.01467 ± 0.01370 |
+| **Select-K QAOA (`xy` ring, 10q)** | `p=3` native raw feasibility **`100.0%`**, `P(best)=2.49%` | **1.0143 ± 0.0637** | gap 0.01012 ± 0.01500 |
 
-**Key finding:** Our Improved QAOA strictly enforces the $K=3$ cardinality constraint and budget limit while achieving a Sharpe ratio within **1.6%** of the continuous classical optimum. The five upgrades we introduced (warm-start, adaptive penalties, multi-start COBYLA, active-set repair, and explainability logs) close **95.3% of the optimality gap** from 0.6953 to 1.0442.
+**Key findings:**
+- Replacing the 20-qubit weight-bits QUBO with **1-qubit-per-asset selection (`SelectKQAOASolver`) + exact CVXPY allocation (`allocate_subset`)** eliminates the broken `sum(w)=1` and `(w_i - w_max)^2` penalties.
+- Under ideal simulation, the **Dicke + XY ring mixer** preserves $K=3$ natively in-circuit (`100%` raw feasibility vs. `41.8%` for `penalty_x` and `0%` raw feasibility for legacy 20-qubit QAOA).
+- Against the fair $K=3$ baselines (Random Feasible Sharpe `0.5648` to Brute-Force Best Sharpe `1.0547`), `SelectKQAOASolver(xy, p=3)` reaches a shortlist-winner Sharpe of **`1.0143 ± 0.0637`** (**91.7%** of the Sharpe gap and **89.3%** of the utility gap above random feasible). Crucially, most of that portfolio quality comes from evaluating the top-5 sampled subsets with exact CVXPY (`allocate_subset`); the raw quantum approximation ratio `(E_mean_feas - E_sampled)/(E_mean_feas - E_min)` at shallow depth $p \in \{1..4\}$ is near zero (`+0.042` to `+0.054` for `xy`).
+
+### Limitations
+
+- **Simulator only:** All runs use local Qiskit Aer ideal simulation and a `FakeSherbrooke` noise model — no real quantum hardware was executed.
+- **Single dataset:** Evaluated on one 10-asset historical dataset (2014–2026 Yahoo Finance log returns); performance on other universes or out-of-sample windows is untested.
+- **Shallow circuit depth ($p \in \{1, 2, 3, 4\}$):** Deeper circuits become slow to simulate classically and accumulate heavy gate noise (under `FakeSherbrooke` noise at $p=1$, 10-qubit Dicke `StatePreparation` decomposes to >7,000 gates and raw feasibility drops from `100%` to `15.6%`).
+- **QAOA near random at small $p$:** Raw QAOA expectation values remain close to uniform random sampling over feasible subsets (`AR ≈ 0.05` for `xy`), and for $n=10, K=3$ classical brute force over $\binom{10}{3}=120$ subsets finishes in ~1.2s, faster than QAOA simulation.
 
 ### Result Figures & Artifacts
 
@@ -117,7 +131,7 @@ Quantum-Portfolio-Optimization-WISER/
 │   └── results/                     # Aggregated JSON results
 │
 ├── 📁 docs/                         # Full technical documentation (10 docs)
-├── 📁 tests/                        # 259 Python tests + 27 frontend tests
+├── 📁 tests/                        # 265 Python tests + 27 frontend tests
 ├── 📁 optimization/                 # Standalone classical optimizer module
 ├── 📁 paper/                        # Research paper (add your PDF here)
 ├── 📁 presentation/                 # Slides and diagrams (add your PPT here)
@@ -281,12 +295,12 @@ xᵢ = (1 − sᵢ)/2  →  H(s) = Σᵢ<ⱼ Jᵢⱼ sᵢsⱼ + Σᵢ hᵢ sᵢ 
 ```
 Optimized with COBYLA to minimize `⟨ψ|H_C|ψ⟩`.
 
-### Step 5 — Our 5 Improvements (Phase 8)
-1. **Warm-start** — `γ₀ = arcsin(√w_max)/p`, `β₀ = π/(4p)` (Egger et al. 2021)
-2. **Adaptive penalties** — set to 3× spectral norm of risk sub-matrix
-3. **Multi-start** — 3 independent COBYLA runs, keep best
-4. **Portfolio repair** — clip, normalize, cap decoded weights
-5. **Explainability** — structured explanation of every decision
+### Step 5 — Improvements & New Select-K Architecture
+1. **Select-K + Exact CVXPY (`selection_qubo.py`, `selection_qaoa.py`)** — 1 qubit per asset with Dicke + XY ring mixer (or penalty + RX) and CVaR objective; exact weights solved via `allocate_subset()`.
+2. **Legacy heuristic starting angles (`improved_qaoa.py`)** — `γ₀ = arcsin(√w_max)/p`, `β₀ = π/(4p)` sets initial COBYLA angles only (not Egger et al. 2021 state-rotation warm-start).
+3. **Objective-bound penalty (`compute_selection_penalty`)** — `P = penalty_mult * (max|μ|/K + λ·max_i Σ_j|Σ_ij|/K²)`.
+4. **Multi-start COBYLA** — multiple independent COBYLA runs, keep best.
+5. **Explainability** — structured explanation + raw pre-repair feasibility logging (`raw_feasible`, `repaired`, `repair_max_delta`).
 
 Full derivations in `docs/Mathematical_Formulation.md` and `docs/QUBO_Formulation.md`.
 
@@ -365,7 +379,7 @@ Full API docs at `http://localhost:8000/docs` when the backend is running.
 | Criterion | What We Did |
 |---|---|
 | **Speed** | Classical: 0.020s vs QAOA: 11.5s — documented in `results/experiments/execution_times.csv` |
-| **Optimality** | Improved QAOA Sharpe = 1.044 vs Classical = 1.062 (1.6% gap) |
+| **Optimality** | Select-K QAOA (`xy`, p=3) Sharpe = 1.014 ± 0.064 vs Brute-Force Best K=3 = 1.055 and Random Feasible = 0.565 |
 | **Scalability** | Tested 4, 5, 10 asset universes; QUBO scales as O(n×B) qubits |
 | **Mathematical rigor** | Full QUBO derivation with 5 penalty terms in `docs/Mathematical_Formulation.md` |
 | **Code quality** | 265 passing tests, modular architecture, type hints throughout |

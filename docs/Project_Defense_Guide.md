@@ -55,11 +55,11 @@ We introduced **five distinct hybrid upgrades** that guarantee performance:
 [Explainability Log Engine]    ──(5. Natural Lg) ──► [Manager Summary Report]
 ```
 
-1.  **Warm-Start Initialization**: Qubits are initialized based on continuous classical MVO solutions instead of uniform superposition. This seeds the optimization near the optimal subspace, bypassing barren plateaus.
-2.  **Adaptive Penalty Scheduling**: Penalty coefficients are dynamically scaled to 3x the spectral norm of the risk covariance matrix. This prevents penalties from completely washing out the financial return gradients.
+1.  **Heuristic Starting Angles**: Initializes COBYLA angles $(\gamma_0, \beta_0)$ from the continuous classical MVO max weight (`warm_start_params`). (Note: this only sets starting angles — it is NOT the Egger et al. 2021 state-rotation warm-start.)
+2.  **Objective-Bound Penalty Sizing**: Penalty coefficients are computed from the single-asset objective improvement bound `penalty_mult * (max|mu|/K + lam * max_i sum_j |Sigma_ij| / K^2)`, replacing the old `max(3 * ||Q_risk||_2, 1.0)` formula.
 3.  **Multi-Start COBYLA Search**: Runs multiple independent optimization iterations with seeded starting angles to escape local minima.
-4.  **Active-Set Portfolio Simplex Repair**: A post-simulation projection algorithm. If the quantum measurement yields a portfolio violating constraints, we project the weights back onto the $K$-cardinality constrained simplex, mathematically guaranteeing **$100\%$ feasibility**.
-5.  **Explainability Engine**: Translates binary bitstrings and expectation values into human-readable financial rationale (e.g., *"Selected gold due to elevated covariance risk"*).
+4.  **Active-Set Portfolio Simplex Repair (Legacy 20-Qubit Pipeline) & Select-K XY Mixer**: In the legacy 20-qubit pipeline, raw QAOA bitstrings violate budget (`sum = 1.75–2.00`), so `repair_weights` projects them onto the feasible simplex (`raw_feasible=False` is logged explicitly). In the new 1-qubit-per-asset `SelectKQAOASolver(variant="xy")`, the Dicke state + XY ring mixer strictly preserves $K$ in ideal simulation, and `allocate_subset()` solves exact weights with CVXPY.
+5.  **Explainability Engine**: Translates bitstrings and allocations into human-readable financial rationale.
 
 ---
 
@@ -128,17 +128,15 @@ Use this script slide-by-slide tomorrow. It guides you on what to show and exact
 ### Slide 6: Our Proposed Solution: The 5 Upgrades
 *   **Slide Title**: Algorithmic Upgrades: Guaranteeing Feasibility
 *   **Visual Layout**: 5 icons or boxes mapping the upgrades:
-    1. **Warm-Start** (Seeds optimization with continuous classical solution)
-    2. **Adaptive Penalties** (Dynamic scaling relative to spectral norm of risk)
+    1. **Heuristic Starting Angles** (Initial COBYLA angles only, not Egger 2021)
+    2. **Objective-Bound Penalties** (Scaled by `max|mu|/K + lam*max_row_sum/K^2`)
     3. **Multi-Start COBYLA** (Escapes local minima)
-    4. **Active-Set Simplex Repair** (Guarantees 100% feasibility)
+    4. **Select-K XY Mixer / Simplex Repair** (Native K preservation in `xy`; post-repair in legacy 20q)
     5. **Explainability Engine** (Generates natural language rationale)
 *   **Speaker Notes**:
-    > *"To bridge this gap, we introduced five key upgrades in our Improved Solver. *
+    > *"To address the failures of the legacy 20-qubit QUBO, we use two approaches. First, in the legacy solver, we set starting angles from the classical max weight, scale penalties using the exact single-asset objective bound, run multi-start COBYLA, and apply classical simplex repair while explicitly logging `raw_feasible` before repair.*
     > 
-    > *We warm-start the quantum circuit using angles derived from the continuous classical solution. We scale our penalty parameters dynamically based on the risk covariance matrix. We run a multi-start search to escape local minima. *
-    > 
-    > *Most importantly, we implement an **Active-Set Simplex Projection** post-simulation. If the quantum measurement outputs an infeasible portfolio, this algorithm projects the weights back onto the cardinality-constrained simplex, mathematically guaranteeing **100% feasibility**."*
+    > *Second, our improved architecture (`SelectKQAOASolver`) switches to 1 qubit per asset with a Dicke + XY ring mixer so the circuit natively stays inside the $K=3$ subspace on ideal simulators, and then solves exact weights with CVXPY (`allocate_subset`)."*
 
 ---
 
@@ -147,15 +145,17 @@ Use this script slide-by-slide tomorrow. It guides you on what to show and exact
 *   **Visual Layout**: Display the main performance comparison chart:
     👉 Place **`paper/figures/fig1_solver_comparison.png`** here.
     Also include the summary table:
-    *   **Classical MVO**: Sharpe = **1.0615** (Feasible, 4 assets)
-    *   **Standard QAOA**: Sharpe = 0.6953 (Infeasible, budget violated)
-    *   **Improved QAOA (Ours)**: Sharpe = **1.0442** (Feasible, exactly 3 assets)
+    *   **Classical MVO** (`continuous relaxation, no cardinality limit`): Sharpe = **1.0615** (4 assets)
+    *   **Brute-Force Best $K=3$** (`AAPL, NVDA, GLD`): Sharpe = **1.0547**
+    *   **Random Feasible $K=3$** (20 seeds): Sharpe = **0.5648 ± 0.3381**
+    *   **Legacy Standard QAOA (20 qubits)**: Infeasible (`weights sum to 2.0000`, excluded from ranking)
+    *   **Select-K QAOA (`xy` ring, $p=3$, 10 qubits)**: Native raw feasibility **`100%`** (ideal sim), Winner Sharpe = **1.0143 ± 0.0637**
 *   **Speaker Notes**:
-    > *"This chart displays the head-to-head performance of the three solvers on our 10-asset universe under a risk aversion of 2.0.*
+    > *"This chart displays the head-to-head performance on our 10-asset universe under risk aversion $\lambda = 2.0$.*
     > 
-    > *The continuous **Classical MVO** represents our absolute theoretical benchmark upper bound with a Sharpe ratio of **1.0615**. Standard QAOA fails, yielding a low Sharpe ratio of 0.6953 when penalized for budget violations.*
+    > *Continuous **Classical MVO** is the unconstrained continuous relaxation (no $K=3$ limit, Sharpe **1.0615**), while **Brute-Force Best $K=3$** gives the true discrete optimum (Sharpe **1.0547**) and **Random Feasible $K=3$** averages **0.5648**. Legacy 20-qubit Standard QAOA fails constraint checks (`sum = 2.0000`) and is not ranked.*
     > 
-    > *Our **Improved Hybrid QAOA** achieves a Sharpe ratio of **1.0442**—closing **95.3%** of the optimality gap to the classical benchmark while strictly maintaining a 100% feasibility rate and selecting exactly 3 assets. This demonstrates that quantum-hybrid algorithms can reach near-optimal performance."*
+    > *Our new 10-qubit **Select-K QAOA (`xy` ring mixer)** preserves $K=3$ natively in ideal simulation (`100%` raw feasibility) and achieves a shortlist-winner Sharpe of **1.0143 ± 0.0637**—closing **91.7%** of the Sharpe gap between random feasible and brute-force best $K=3$ (and **89.3%** of the utility gap), powered by CVaR + top-5 exact CVXPY allocation (`allocate_subset`)."*
 
 ---
 
@@ -222,19 +222,19 @@ These are the exact text points you should put on your slides so they look clean
     *   Uniform initialization leads to barren plateaus in parameter updates
     *   Standard QAOA ignores budget constraint, taking unauthorized leverage (150%-200%)
 *   **Slide 6: Upgrades**
-    *   Warm-Start: Seeds angles near optimal continuous solution
-    *   Adaptive Penalties: Automatically scaled to $3 \times ||\Sigma||_2$
-    *   Active-Set Repair: simplex projection guarantees 100% cash and cardinality compliance
+    *   Heuristic starting angles (initial COBYLA angles only, not Egger 2021)
+    *   Objective-bound penalty sizing (`penalty_mult * (max|mu|/K + lam*max_row_sum/K^2)`)
+    *   Dicke + XY ring mixer (`SelectKQAOASolver`) + exact CVXPY `allocate_subset()`
 *   **Slide 7: Benchmark**
-    *   Classical MVO (Continuous): Sharpe **1.0615** (Feasible)
-    *   Standard QAOA: Sharpe 0.6953 (Infeasible)
-    *   Improved QAOA (Ours): Sharpe **1.0442** (Feasible, exactly 3 assets)
+    *   Classical MVO (`continuous relaxation, no cardinality limit`): Sharpe **1.0615**
+    *   Brute-Force Best $K=3$: Sharpe **1.0547** | Random Feasible $K=3$: Sharpe **0.5648 ± 0.3381**
+    *   Legacy Standard QAOA: Infeasible (`weights sum to 2.0000`, not ranked)
+    *   Select-K QAOA (`xy`, p=3): Sharpe **1.0143 ± 0.0637** (`100%` ideal raw feasibility)
 *   **Slide 8: Allocations**
     *   Visual weight comparison validates strict cardinality cap ($K=3$) and max-weight cap ($40\%$)
     *   Diversifies into Gold (GLD) and Treasuries (TLT) under risk aversion
 *   **Slide 9: Analytics**
-    *   Improved portfolio aligns directly on the continuous efficient frontier
-    *   Qubit requirements scale as $O(n \times B)$
+    *   Limitations: simulator-only (ideal Aer + `FakeSherbrooke` noise), single dataset, shallow depth ($p \in \{1..4\}$), raw QAOA energy near random (`AR ≈ 0.05` for `xy`), and brute force takes ~1.2s at $n=10$.
 *   **Slide 10: Conclusion**
-    *   100% feasible quantum portfolio optimizer prototype complete
-    *   Future path: Physical IBM QPU testing, XY-mixer implementations, multi-period optimization
+    *   Honest hybrid quantum-classical portfolio optimizer prototype complete
+    *   Future path: hardware-native Dicke circuits, error mitigation, larger universes where $C(n, K)$ is intractable
