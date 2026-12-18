@@ -172,13 +172,19 @@ npm install
 cd ../..
 ```
 
-### Step 2 — Generate the Dataset
+### Step 2 — Generate Market or Demo Data
+
+To build the real Yahoo Finance processed dataset in `datasets/processed/` (from `datasets/raw/yahoo_finance/`):
 
 ```bash
-python copilot/backend/generate_sample_data.py
+python scripts/preprocess_data.py
 ```
 
-This creates all CSV files in `datasets/processed/` — expected returns, covariance matrix, price history for 10 assets.
+To generate synthetic offline demo data in `datasets/demo/` (without touching `datasets/processed/`):
+
+```bash
+python copilot/backend/generate_demo_data.py
+```
 
 ### Step 3 — Start the Backend
 

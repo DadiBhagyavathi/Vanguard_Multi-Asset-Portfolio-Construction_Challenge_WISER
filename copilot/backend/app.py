@@ -296,7 +296,7 @@ except Exception as _e:
     _sigma_all = np.array([[]])
     _all_tickers = []
     print(f"[WARNING] Could not load market data: {_e}")
-    print("[WARNING] Run: python copilot/backend/generate_sample_data.py")
+    print("[WARNING] Run: python scripts/preprocess_data.py")
 
 
 # ---------------------------------------------------------------------------
@@ -307,7 +307,7 @@ def _require_data() -> None:
     if not _DATA_LOADED:
         raise HTTPException(
             status_code=503,
-            detail="Market data not available. Run: python copilot/backend/generate_sample_data.py"
+            detail="Market data not available. Run: python scripts/preprocess_data.py"
         )
 
 
@@ -497,11 +497,27 @@ def get_price_history(
 ) -> dict:
     _require_data()
     price_path = DATA_DIR / "price_history.csv"
-    if not price_path.exists():
-        raise HTTPException(status_code=503, detail="Price history not available. Run generate_sample_data.py")
+    demo_price_path = ROOT / "datasets" / "demo" / "price_history.csv"
+    raw_dir = ROOT / "datasets" / "raw" / "yahoo_finance"
 
     try:
-        df = pd.read_csv(price_path, index_col=0, parse_dates=True)
+        if price_path.exists():
+            df = pd.read_csv(price_path, index_col=0, parse_dates=True)
+        elif raw_dir.exists() and any(raw_dir.glob("*.csv")):
+            frames = {}
+            for t in _all_tickers:
+                p_csv = raw_dir / f"{t}.csv"
+                if p_csv.exists():
+                    t_df = pd.read_csv(p_csv, parse_dates=["Date"]).set_index("Date").sort_index()
+                    frames[t] = t_df["Adj_Close"]
+            df = pd.DataFrame(frames).dropna(how="all")
+        elif demo_price_path.exists():
+            df = pd.read_csv(demo_price_path, index_col=0, parse_dates=True)
+        else:
+            raise HTTPException(
+                status_code=503,
+                detail="Price history not available. Run scripts/preprocess_data.py or copilot/backend/generate_demo_data.py",
+            )
 
         if assets:
             selected = [a.strip().upper() for a in assets.split(",") if a.strip()]

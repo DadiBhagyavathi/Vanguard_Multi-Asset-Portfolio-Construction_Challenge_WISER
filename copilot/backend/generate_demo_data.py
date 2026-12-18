@@ -1,11 +1,12 @@
 """
-Generate Sample Dataset
-=======================
-Creates processed market data files so the Co-Pilot works immediately
-after installation without requiring live internet access.
+Generate Synthetic Demo Dataset
+===============================
+Creates synthetic demo market data files in ``datasets/demo/`` so the
+Co-Pilot can be demoed without touching ``datasets/processed/`` (which holds
+the real preprocessed Yahoo Finance data).
 
 Run:
-    python copilot/backend/generate_sample_data.py
+    python copilot/backend/generate_demo_data.py
 """
 
 from __future__ import annotations
@@ -19,7 +20,8 @@ sys.path.insert(0, str(ROOT))
 import numpy as np
 import pandas as pd
 
-OUTPUT_DIR = ROOT / "datasets" / "processed"
+# Write ONLY to datasets/demo/ so real processed Yahoo Finance data is never overwritten
+OUTPUT_DIR = ROOT / "datasets" / "demo"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # ---------------------------------------------------------------------------

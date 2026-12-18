@@ -112,3 +112,16 @@ DATA_START_DATE = "2020-01-01"
 DATA_END_DATE   = "2024-01-01"
 DEFAULT_ASSETS  = ["AAPL", "MSFT", "GOOGL", "AMZN", "TSLA", ...]
 ```
+
+---
+
+## Note on NVDA Expected Return (`+0.5000` in `preprocessing_report.md`)
+
+`datasets/processed/preprocessing_report.md` lists NVDA's annualized expected log return as `+0.5000`, which looks like an artificial cap at first glance. Investigation of `datasets/raw/yahoo_finance/NVDA.csv` (3,159 trading days from 2014-01-02 to 2026-07-27) confirms there is **no cap**:
+
+- Split-adjusted `Adj_Close` rose from `0.373409` (2014-01-02) to `196.509995` (2026-07-27), giving cumulative log return $\ln(196.51 / 0.3734) = 6.265795$.
+- Mean daily log return over 3,158 return days is `0.0019841024`.
+- Annualized on a 252-day basis: `0.0019841024 * 252 = 0.49999380` (stored unrounded in `datasets/processed/expected_returns.csv`).
+- Formatting `0.49999380` to 4 decimal places (`>+.4f`) rounds to `+0.5000` purely by coincidence.
+
+Synthetic demo files (for offline UI demos) are generated into `datasets/demo/` via `copilot/backend/generate_demo_data.py` and never overwrite `datasets/processed/`.

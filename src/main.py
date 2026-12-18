@@ -113,7 +113,7 @@ def main() -> None:
     try:
         problem = load_portfolio_input(args.assets, args.risk_aversion)
     except FileNotFoundError:
-        logger.error("Processed data not found. Run: python copilot/backend/generate_sample_data.py")
+        logger.error("Processed data not found. Run: python scripts/preprocess_data.py")
         sys.exit(1)
     except ValueError as e:
         logger.error("{}", e)

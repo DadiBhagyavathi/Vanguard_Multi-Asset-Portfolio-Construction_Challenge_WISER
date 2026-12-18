@@ -29,6 +29,7 @@ datasets/raw/
 # Exclude all generated processed data CSVs, keeping only assets.csv config template
 datasets/processed/*.csv
 !datasets/processed/assets.csv
+datasets/demo/
 # Experiment outputs
 experiments/results/*.json
 experiments/results/*.csv
