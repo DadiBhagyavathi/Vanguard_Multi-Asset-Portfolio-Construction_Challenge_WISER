@@ -1,36 +1,33 @@
 """
-Improved QAOA — Phase 8
-========================
-Enhances the baseline Phase 7 QAOASolver with five technically justified
-improvements, each independently switchable:
+Improved QAOA — Phase 8 (Legacy 20-Qubit Weight-Bits Pipeline)
+==============================================================
+Enhances the baseline Phase 7 QAOASolver with five improvements, each
+independently switchable:
 
-  1. Warm-start initialisation  (Egger et al. 2021)
-     Classical MVO weights inform the initial (gamma, beta) parameters,
-     replacing blind random initialisation.  Reduces iterations to convergence.
+  1. Heuristic starting angles
+     Classical MVO max weight sets the initial (gamma, beta) starting angles
+     for COBYLA, replacing blind random initialisation. (Note: this only sets
+     starting angles; it is NOT Egger et al. 2021 state-rotation warm-starting.)
 
   2. Adaptive penalty coefficients
      Penalty strengths A (budget), B (cardinality), C (max-weight) are set
-     proportional to the spectral norm of the objective sub-matrix, ensuring
-     constraints always dominate the objective regardless of problem scale.
+     from the theoretical single-asset improvement bound
+     ``penalty_mult * (max|mu|/K + lam * max_row_sum(|Sigma|)/K^2)`` rather
+     than an arbitrary fixed floor.
 
   3. Multi-start parameter search
      Runs the COBYLA optimiser from n_starts independent initial points and
-     keeps the best result.  Escapes local minima at negligible extra cost
-     because each start reuses the same transpiled circuit.
+     keeps the best result.
 
   4. Portfolio repair
-     After decoding the best bitstring, applies a lightweight post-processing
-     step: clips negative weights, normalises to sum-to-one, and enforces the
-     max-weight cap.  Guarantees a feasible portfolio even when the QUBO
-     solution is slightly infeasible.
+     After decoding the best bitstring, clips negative weights, normalises to
+     sum-to-one, and enforces the max-weight cap. Also records ``raw_feasible``
+     before repair so post-processing is never mistaken for native quantum
+     feasibility.
 
   5. Explainable optimisation summary
      Produces a structured dict (and printable string) explaining every
-     decision: why each penalty was chosen, how warm-start was computed,
-     which start won, and how repair changed the weights.
-
-All improvements are layered on top of the unchanged Phase 7 QAOASolver —
-no previous phase files are modified.
+     decision, including whether repair had to rescue an infeasible bitstring.
 """
 
 from __future__ import annotations
@@ -53,9 +50,8 @@ from src.quantum.qubo import (
     QUBOConfig,
     build_qubo_matrix,
     decode_binary_weights,
-    binary_weight_matrix,
-    _risk_matrix,
 )
+from src.quantum.selection_qubo import compute_selection_penalty
 from src.quantum.qaoa import (
     QAOASolver,
     build_qaoa_circuit,
@@ -122,11 +118,13 @@ def warm_start_params(
     p_layers: int,
 ) -> np.ndarray:
     """
-    Derive initial QAOA parameters from classical MVO weights.
+    Set heuristic initial COBYLA starting angles from classical MVO weights.
 
-    Strategy (Egger et al. 2021):
-        gamma_k = arcsin(sqrt(w_max)) / p   — encodes weight magnitude
-        beta_k  = pi / (4 * p)              — standard warm-start angle
+    Note: This function ONLY sets the initial (gamma, beta) starting angles for
+    COBYLA. It is NOT Egger et al. (2021) warm-start QAOA (which modifies the
+    initial quantum state preparation and mixer Hamiltonian).
+        gamma_k = arcsin(sqrt(w_max)) / p
+        beta_k  = pi / (4 * p)
 
     Parameters
     ----------
@@ -155,41 +153,43 @@ def adaptive_penalties(
     n_bits: int,
     cardinality: int,
     max_weight: float,
-    scale_factor: float = 3.0,
+    scale_factor: float = 2.0,
+    risk_aversion: float | None = None,
 ) -> tuple[float, float, float]:
     """
-    Compute penalty coefficients proportional to the objective spectral norm.
+    Compute penalty coefficients from the Task 1 objective-improvement bound.
 
-    The objective sub-matrix (risk + return) has spectral norm ||Q_obj||_2.
-    Penalties are set to scale_factor * ||Q_obj||_2 so constraints always
-    dominate the objective regardless of problem scale.
+    Why replace the old 3 * spectral_norm formula?
+    ----------------------------------------------
+    The old ``max(3 * ||Q_risk||_2, 1.0)`` almost always hit the hard-coded
+    1.0 floor because portfolio covariance norms are small (< 0.3). Instead,
+    we compute the bound on how much one asset flip can improve the objective:
+        P = scale_factor * (max|mu|/K + lam * max_i sum_j |Sigma_ij| / K^2)
 
     Parameters
     ----------
     problem      : PortfolioInput
-    n_bits       : int
+    n_bits       : int (kept for legacy signature compatibility)
     cardinality  : int
-    max_weight   : float
-    scale_factor : float — multiplier (default 3.0 gives comfortable margin)
+    max_weight   : float (kept for legacy signature compatibility)
+    scale_factor : float — penalty multiplier (default 2.0)
+    risk_aversion : float, optional — overrides problem.risk_aversion if given
 
     Returns
     -------
     (penalty_budget, penalty_cardinality, penalty_max_weight) : tuple of float
     """
-    n = problem.n_assets
-    W = binary_weight_matrix(n, n_bits)
-    lam = problem.risk_aversion
+    k_eff = min(max(int(cardinality), 1), problem.n_assets)
+    base = compute_selection_penalty(
+        problem,
+        K=k_eff,
+        risk_aversion=risk_aversion,
+        penalty_mult=scale_factor,
+    )
 
-    # Objective sub-matrix: risk term only (dominant quadratic term)
-    Q_risk = _risk_matrix(problem.covariance_matrix, W, lam)
-    spectral_norm = float(np.linalg.norm(Q_risk, ord=2))
-
-    # Ensure minimum penalty of 1.0 even for tiny problems
-    base = max(spectral_norm * scale_factor, 1.0)
-
-    penalty_budget      = round(base, 4)
-    penalty_cardinality = round(base, 4)
-    penalty_max_weight  = round(base * 0.5, 4)   # softer cap on max-weight
+    penalty_budget = round(base, 6) if base >= 1e-4 else float(base)
+    penalty_cardinality = round(base, 6) if base >= 1e-4 else float(base)
+    penalty_max_weight = round(base * 0.5, 6) if base >= 1e-4 else float(base * 0.5)
 
     return penalty_budget, penalty_cardinality, penalty_max_weight
 
@@ -288,16 +288,17 @@ def build_explanation(
             "penalty_cardinality": penalties[1],
             "penalty_max_weight":  penalties[2],
             "rationale": (
-                "Set to 3x spectral norm of risk sub-matrix so constraints "
-                "dominate the objective at any problem scale."
+                "Set from the single-asset objective bound "
+                "penalty_mult * (max|mu|/K + lam * max_row_sum(|Sigma|)/K^2) "
+                "without an artificial 1.0 floor."
             ),
         },
         "warm_start": {
             "used":   config.use_warm_start,
             "params": warm_params.tolist() if warm_params is not None else None,
             "rationale": (
-                "gamma = arcsin(sqrt(w_max))/p, beta = pi/(4p) "
-                "(Egger et al. 2021 warm-start strategy)."
+                "Heuristic starting angles only: gamma = arcsin(sqrt(w_max))/p, "
+                "beta = pi/(4p) (NOT Egger et al. 2021 state warm-start)."
             ),
         },
         "multi_start": {
@@ -476,7 +477,11 @@ class ImprovedQAOASolver:
         # --- Step 2: Adaptive penalties ---
         if cfg.use_adaptive_penalties:
             pen_bud, pen_card, pen_mw = adaptive_penalties(
-                problem, cfg.n_bits, cfg.cardinality, cfg.max_weight
+                problem,
+                cfg.n_bits,
+                cfg.cardinality,
+                cfg.max_weight,
+                risk_aversion=cfg.risk_aversion,
             )
         else:
             pen_bud, pen_card, pen_mw = 10.0, 10.0, 5.0
@@ -510,17 +515,29 @@ class ImprovedQAOASolver:
         # --- Step 6: Sample best bitstring ---
         best_bitstring = self._sample_best(model, best_params)
 
-        # --- Step 7: Decode ---
+        # --- Step 7: Decode & check raw feasibility BEFORE repair ---
         x = np.array(
             [float(b) for b in reversed(best_bitstring)], dtype=float
         )
         raw_weights = decode_binary_weights(x, problem.n_assets, cfg.n_bits)
+        target_k = min(cfg.cardinality, problem.n_assets)
+        raw_weight_sum = float(raw_weights.sum())
+        raw_n_assets = int(np.sum(raw_weights > 1e-6))
+        raw_feasible = bool(
+            abs(raw_weight_sum - 1.0) <= 1e-4
+            and np.all(raw_weights >= -1e-9)
+            and raw_weights.max() <= cfg.max_weight + 1e-6
+            and raw_n_assets == target_k
+        )
 
         # --- Step 8: Repair ---
         if cfg.use_repair:
             final_weights = repair_weights(raw_weights, max_weight=cfg.max_weight, cardinality=cfg.cardinality)
         else:
             final_weights = raw_weights
+
+        repair_max_delta = float(np.abs(final_weights - raw_weights).max())
+        repaired = bool(cfg.use_repair and repair_max_delta > 1e-6)
 
         elapsed = time.perf_counter() - t0
 
@@ -568,6 +585,11 @@ class ImprovedQAOASolver:
                 "n_spins":             model.n_spins,
                 "n_bits":              cfg.n_bits,
                 "cardinality_K":       cfg.cardinality,
+                "raw_feasible":        raw_feasible,
+                "repaired":            repaired,
+                "repair_max_delta":    round(repair_max_delta, 6),
+                "raw_weight_sum":      round(raw_weight_sum, 6),
+                "raw_n_assets":        raw_n_assets,
             },
         )
 

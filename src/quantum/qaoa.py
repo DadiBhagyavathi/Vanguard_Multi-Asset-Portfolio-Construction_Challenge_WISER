@@ -358,11 +358,13 @@ class QAOASolver:
 
     def warm_start(self, classical_weights: np.ndarray) -> np.ndarray:
         """
-        Generate initial QAOA parameters informed by a classical solution.
+        Generate heuristic initial QAOA starting angles from a classical solution.
 
-        Strategy (Egger et al. 2021):
-            - gamma_k = arcsin(sqrt(w_max)) / p  — encodes weight magnitude
-            - beta_k  = pi / (4 * p)             — standard warm-start mixer angle
+        Note: This only sets starting COBYLA angles (gamma_k, beta_k) and is
+        NOT the Egger et al. (2021) warm-start algorithm (which modifies the
+        initial state preparation and mixer Hamiltonian).
+            - gamma_k = arcsin(sqrt(w_max)) / p
+            - beta_k  = pi / (4 * p)
 
         Parameters
         ----------

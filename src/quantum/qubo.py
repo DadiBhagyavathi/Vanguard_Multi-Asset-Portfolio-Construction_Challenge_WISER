@@ -38,6 +38,7 @@ conversion in Phase 6 via the substitution xᵢ = (1 − sᵢ) / 2.
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -379,38 +380,24 @@ def _cardinality_penalty_matrix(
     penalty: float,
 ) -> np.ndarray:
     """
-    Build the cardinality constraint penalty matrix.
+    DEPRECATED: Build the legacy cardinality constraint penalty matrix.
 
-    Cardinality constraint:  Σᵢ zᵢ = K
-
-    where zᵢ ∈ {0,1} is the asset selection indicator.
-    zᵢ = 1 if any bit of asset i is set (asset is selected).
-
-    We approximate zᵢ by the most-significant bit of asset i (bit 0),
-    which has the largest weight (0.5) and is the primary selection signal.
-
-    Penalty:  A · (Σᵢ z_i − K)²
-
-    Let s ∈ {0,1}^N be the selection indicator vector (1 at MSB positions):
-        (sᵀx − K)² = xᵀ(ssᵀ)x − 2K·sᵀx + K²
-
-    QUBO form (constant K² dropped):
-        Q_card[j,k] = s[j]·s[k]   for j ≠ k
-        Q_card[k,k] = s[k] − 2K·s[k]
-
-    Parameters
-    ----------
-    n_assets    : int
-    n_bits      : int
-    cardinality : int — K
-    penalty     : float
-
-    Returns
-    -------
-    ndarray of shape (N, N)
+    Why this is flawed and deprecated:
+    -----------------------------------
+    This formulation approximates asset selection z_i by ONLY the most
+    significant bit (MSB, weight 0.5) of each asset. Any asset whose weight
+    uses lower bits (e.g. bits=[0, 1] -> w_i = 0.25) has MSB=0 and is treated
+    as unselected by the penalty. Use ``src/quantum/selection_qubo.py``
+    (1 qubit per asset) instead.
     """
+    warnings.warn(
+        "_cardinality_penalty_matrix only checks the MSB of each asset and is "
+        "deprecated; use src.quantum.selection_qubo.build_selection_qubo instead.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     N = n_assets * n_bits
-    # Selection indicator: 1 at the most-significant bit of each asset
+    # Legacy selection indicator: 1 at the most-significant bit of each asset
     s = np.zeros(N)
     for i in range(n_assets):
         s[i * n_bits] = 1.0   # MSB of asset i
@@ -426,33 +413,23 @@ def _max_weight_penalty_matrix(
     penalty: float,
 ) -> np.ndarray:
     """
-    Build the per-asset maximum weight penalty matrix.
+    DEPRECATED: Build the legacy per-asset maximum weight penalty matrix.
 
-    Max-weight constraint:  wᵢ ≤ w_max  for all i
-
-    Penalty for violation:  Σᵢ max(0, wᵢ − w_max)²
-
-    In QUBO form, we penalize the quadratic excess:
-        wᵢ = (W[i,:] @ x)
-        penalty_i = (wᵢ − w_max)²  when wᵢ > w_max
-
-    Since QUBO cannot represent conditional penalties directly, we use
-    the soft penalty:
-        Σᵢ (wᵢ − w_max)²  =  Σᵢ [(W[i,:]x)² − 2·w_max·(W[i,:]x) + w_max²]
-
-    Dropping the constant w_max² per asset:
-        Q_max += W[i,:]ᵀ W[i,:]  −  diag(2·w_max·W[i,:])
-
-    Parameters
-    ----------
-    W          : ndarray (n, N)
-    max_weight : float — w_max
-    penalty    : float
-
-    Returns
-    -------
-    ndarray of shape (N, N)
+    Why this is flawed and deprecated:
+    -----------------------------------
+    Penalizing sum_i (w_i - w_max)^2 is symmetric around w_max: it penalizes
+    w_i = 0 just as strongly as w_i = 2 * w_max, which pulls EVERY asset
+    (including unselected ones) toward holding weight w_max and fights the
+    sum(w) = 1 budget constraint. True inequality caps w_i <= w_max cannot be
+    expressed cleanly without slack bits. Use ``selection_qubo.py`` +
+    ``allocate_subset()`` instead.
     """
+    warnings.warn(
+        "_max_weight_penalty_matrix penalizes (w_i - w_max)^2 and pulls all "
+        "weights toward w_max; it is deprecated in favor of selection_qubo + allocate_subset.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     n_assets, N = W.shape
     Q = np.zeros((N, N))
     for i in range(n_assets):
@@ -471,7 +448,11 @@ def build_qubo_matrix(
     config: QUBOConfig | None = None,
 ) -> np.ndarray:
     """
+    DEPRECATED legacy multi-bit weight-encoding QUBO builder.
+
     Construct the full QUBO matrix Q for the portfolio optimization problem.
+    For new code, use ``src.quantum.selection_qubo.build_selection_qubo`` (1 qubit
+    per asset) paired with ``allocate_subset`` for exact continuous weights.
 
     The complete QUBO objective is:
 
