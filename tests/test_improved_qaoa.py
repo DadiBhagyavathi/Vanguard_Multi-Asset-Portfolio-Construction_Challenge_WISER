@@ -159,17 +159,17 @@ class TestAdaptivePenalties:
         pen_high = adaptive_penalties(p_high, n_bits=2, cardinality=1, max_weight=0.5)
         assert pen_high[0] >= pen_low[0]
 
-    def test_minimum_penalty_is_one(self):
-        # Tiny covariance -> spectral norm near zero -> floor at 1.0
+    def test_penalty_scales_without_artificial_floor(self):
+        # Tiny returns + tiny covariance -> penalty scales down naturally (no 1.0 floor)
         mu    = np.array([0.01, 0.01])
         sigma = np.eye(2) * 1e-10
         p = PortfolioInput(["A", "B"], mu, sigma, risk_aversion=0.001)
         pen_bud, pen_card, pen_mw = adaptive_penalties(
             p, n_bits=2, cardinality=1, max_weight=0.5
         )
-        assert pen_bud >= 1.0
-        assert pen_card >= 1.0
-        assert pen_mw >= 0.5
+        assert 0.0 < pen_bud < 0.1
+        assert pen_bud == pen_card
+        assert pen_mw == pytest.approx(0.5 * pen_bud, rel=1e-4)
 
 
 # ---------------------------------------------------------------------------
@@ -364,6 +364,13 @@ class TestImprovedQAOASolverSolve:
         result = solver.solve(small_problem)
         assert "penalties" in result.metadata
         assert len(result.metadata["penalties"]) == 3
+
+    def test_metadata_has_repair_audit_fields(self, small_problem, fast_config):
+        solver = ImprovedQAOASolver(fast_config)
+        result = solver.solve(small_problem)
+        assert isinstance(result.metadata["raw_feasible"], bool)
+        assert isinstance(result.metadata["repaired"], bool)
+        assert result.metadata["repair_max_delta"] >= 0.0
 
     def test_explanation_populated_after_solve(self, small_problem, fast_config):
         solver = ImprovedQAOASolver(fast_config)

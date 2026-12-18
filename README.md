@@ -131,7 +131,7 @@ Quantum-Portfolio-Optimization-WISER/
 │   └── results/                     # Aggregated JSON results
 │
 ├── 📁 docs/                         # Full technical documentation (10 docs)
-├── 📁 tests/                        # 265 Python tests + 27 frontend tests
+├── 📁 tests/                        # 282 core Python tests (+ 18 backend API tests, 27 frontend tests)
 ├── 📁 optimization/                 # Standalone classical optimizer module
 ├── 📁 paper/                        # Research paper (add your PDF here)
 ├── 📁 presentation/                 # Slides and diagrams (add your PPT here)
@@ -256,8 +256,11 @@ python src/main.py --mode classical --output results/classical/my_run.json
 ## 🧪 Running Tests
 
 ```bash
-# All Python tests (265 tests)
+# Core Python tests (282 tests)
 python -m pytest tests/ -v
+
+# Plus backend API tests (18 tests -> 300 Python tests total)
+python -m pytest tests/ copilot/backend/tests/ -v
 
 # Frontend tests (27 tests)
 cd copilot/frontend
@@ -352,7 +355,7 @@ Full API docs at `http://localhost:8000/docs` when the backend is running.
 | Web backend | **FastAPI** | Fast, auto-generates Swagger docs |
 | Web frontend | **React + TypeScript + MUI** | Modern, responsive UI |
 | Charts | **Plotly.js** | Interactive financial charts |
-| Testing | **pytest + Vitest** | 265 Python + 27 frontend tests |
+| Testing | **pytest + Vitest** | 300 Python (282 core + 18 API) + 27 frontend tests |
 
 ---
 
@@ -382,7 +385,7 @@ Full API docs at `http://localhost:8000/docs` when the backend is running.
 | **Optimality** | Select-K QAOA (`xy`, p=3) Sharpe = 1.014 ± 0.064 vs Brute-Force Best K=3 = 1.055 and Random Feasible = 0.565 |
 | **Scalability** | Tested 4, 5, 10 asset universes; QUBO scales as O(n×B) qubits |
 | **Mathematical rigor** | Full QUBO derivation with 5 penalty terms in `docs/Mathematical_Formulation.md` |
-| **Code quality** | 265 passing tests, modular architecture, type hints throughout |
+| **Code quality** | 300 passing Python tests, modular architecture, type hints throughout |
 | **Explainability** | Every allocation decision explained in natural language via `ExplanationEngine` |
 | **Prototype** | Full 5-page web app with real-time optimization, charts, and export |
 | **Presentation** | Complete slides in `presentation/PPT/` |
