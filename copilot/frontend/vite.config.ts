@@ -24,7 +24,7 @@ export default defineConfig({
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
           'vendor-mui': ['@mui/material', '@mui/icons-material', '@emotion/react', '@emotion/styled'],
-          'vendor-plotly': ['plotly.js', 'react-plotly.js'],
+          'vendor-plotly': ['plotly.js/dist/plotly', 'react-plotly.js'],
           'vendor-pdf': ['jspdf', 'jspdf-autotable'],
         },
       },
