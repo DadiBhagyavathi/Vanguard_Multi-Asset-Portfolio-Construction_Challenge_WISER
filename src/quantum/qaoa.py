@@ -1,6 +1,6 @@
 """
-QAOA Solver — Phase 7
-=====================
+QAOA Solver
+===========
 Implements the Quantum Approximate Optimization Algorithm (QAOA) for solving
 the portfolio optimization problem encoded as an Ising Hamiltonian.
 
@@ -19,12 +19,12 @@ The variational parameters (gamma, beta) in R^{2p} are optimised classically
 Pipeline
 --------
 PortfolioInput
-    -> QUBO matrix          (Phase 5: build_qubo_matrix)
-    -> IsingModel           (Phase 6: qubo_to_ising)
-    -> QAOA circuit         (Phase 7: build_circuit)
-    -> classical optimiser  (Phase 7: _optimise)
-    -> best bitstring       (Phase 7: _sample_best)
-    -> decoded weights      (Phase 7: _decode)
+    -> QUBO matrix          (build_qubo_matrix)
+    -> IsingModel           (qubo_to_ising)
+    -> QAOA circuit         (build_circuit)
+    -> classical optimiser  (_optimise)
+    -> best bitstring       (_sample_best)
+    -> decoded weights      (_decode)
     -> PortfolioSolution
 
 Qiskit version compatibility

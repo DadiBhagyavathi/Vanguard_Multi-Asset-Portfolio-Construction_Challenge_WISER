@@ -5,8 +5,8 @@ import {
 } from '@mui/material'
 import Plot from 'react-plotly.js'
 import {
-  getEfficientFrontier, getCorrelation, getPriceHistory,
-  type EfficientFrontierResponse, type CorrelationResponse,
+  getEfficientFrontier, getCorrelation, getPriceHistory, getMarketData,
+  type EfficientFrontierResponse, type CorrelationResponse, type MarketDataResponse,
 } from '../api/client'
 
 const VALID_TICKERS = ['AAPL', 'MSFT', 'NVDA', 'GOOGL', 'JPM', 'SPY', 'GLD', 'TLT', 'VNQ', 'USO']
@@ -18,6 +18,7 @@ export default function Charts() {
   const [period, setPeriod] = useState<'1m' | '3m' | '6m' | '1y' | '2y'>('1y')
   const [frontier, setFrontier] = useState<EfficientFrontierResponse | null>(null)
   const [corr, setCorr] = useState<CorrelationResponse | null>(null)
+  const [market, setMarket] = useState<MarketDataResponse | null>(null)
   const [priceData, setPriceData] = useState<{ dates: string[]; prices: Record<string, number[]> } | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -32,8 +33,9 @@ export default function Charts() {
       getEfficientFrontier(selected, 30),
       getCorrelation(selected),
       getPriceHistory(selected, period),
+      getMarketData(),
     ])
-      .then(([f, c, p]) => { setFrontier(f); setCorr(c); setPriceData(p) })
+      .then(([f, c, p, m]) => { setFrontier(f); setCorr(c); setPriceData(p); setMarket(m) })
       .catch(e => setError(e.message))
       .finally(() => setLoading(false))
   }, [selected, period])
@@ -181,7 +183,7 @@ export default function Charts() {
           )}
 
           {/* Risk vs Return scatter for individual assets */}
-          {frontier && (
+          {market && (
             <Grid item xs={12} md={6}>
               <Card>
                 <CardContent>
@@ -190,23 +192,16 @@ export default function Charts() {
                     data={[{
                       type: 'scatter',
                       mode: 'markers+text',
-                      x: selected.map((_, i) => {
-                        const pt = frontier.points[Math.floor(frontier.points.length / 2)]
-                        return pt ? Object.values(pt.weights)[i] * 100 : 0
-                      }),
-                      y: frontier.points.length > 0
-                        ? selected.map((t, i) => {
-                            const pt = frontier.points[frontier.points.length - 1]
-                            return pt ? (pt.expected_return * 100) : 0
-                          })
-                        : [],
+                      x: selected.map(t => (market.volatilities[t] ?? 0) * 100),
+                      y: selected.map(t => (market.expected_returns[t] ?? 0) * 100),
                       text: selected,
                       textposition: 'top center',
                       marker: { size: 14, color: COLORS.slice(0, selected.length) },
+                      hovertemplate: '%{text}<br>Volatility: %{x:.2f}%<br>Exp. Return: %{y:.2f}%<extra></extra>',
                     }]}
                     layout={{
                       ...plotBase,
-                      xaxis: { title: 'Weight at Max Sharpe (%)', gridcolor: 'rgba(255,255,255,0.08)' },
+                      xaxis: { title: 'Annualized Volatility (%)', gridcolor: 'rgba(255,255,255,0.08)' },
                       yaxis: { title: 'Expected Return (%)', gridcolor: 'rgba(255,255,255,0.08)' },
                       showlegend: false,
                       margin: { t: 10, b: 50, l: 60, r: 10 }, height: 300,

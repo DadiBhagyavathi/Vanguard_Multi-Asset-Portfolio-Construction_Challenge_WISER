@@ -160,14 +160,14 @@ export default function AIExplanation() {
 
                   <Box sx={{ p: 2, bgcolor: 'rgba(255,255,255,0.04)', borderRadius: 2, mb: 2, fontFamily: 'monospace' }}>
                     <Typography variant="body2" sx={{ color: solver.color }}>
-                      📐 {exp.math}
+                      {exp.math}
                     </Typography>
                   </Box>
 
                   <Grid container spacing={2}>
                     <Grid item xs={12} md={6}>
                       <Typography variant="subtitle2" gutterBottom sx={{ color: '#00e676' }}>
-                        ✅ Strengths
+                        Strengths
                       </Typography>
                       <List dense>
                         {(exp.strengths as string[]).map((s: string) => (
@@ -182,7 +182,7 @@ export default function AIExplanation() {
                     </Grid>
                     <Grid item xs={12} md={6}>
                       <Typography variant="subtitle2" gutterBottom sx={{ color: '#ffab40' }}>
-                        ⚠️ Limitations
+                        Limitations
                       </Typography>
                       <List dense>
                         {(exp.limitations as string[]).map((l: string) => (
@@ -219,8 +219,8 @@ export default function AIExplanation() {
               content: 'The QAOA ansatz |ψ(γ,β)⟩ = U_B(β_p)U_C(γ_p)…|+⟩^N alternates cost unitaries U_C(γ) = exp(−iγH_C) with mixer unitaries U_B(β) = exp(−iβΣX_i). The variational parameters (γ,β) are optimized classically with COBYLA.',
             },
             {
-              title: 'Warm-Start Strategy (Egger et al. 2021)',
-              content: 'Instead of random initialization, the improved QAOA derives initial parameters from the classical MVO solution: γ₀ = arcsin(√w_max)/p and β₀ = π/(4p). This encodes the classical solution into the quantum state, reducing iterations to convergence.',
+              title: 'Heuristic Starting Angles (Classical MVO-Seeded)',
+              content: 'Instead of purely random initialization, Improved Hybrid QAOA derives initial rotation angles from the classical MVO max weight: γ₀ = arcsin(√w_max)/p and β₀ = π/(4p). Note: this seeds initial angles only (it is not an Egger et al. 2021 warm-start quantum state preparation).',
             },
           ].map(item => (
             <Accordion key={item.title} sx={{ mb: 1, bgcolor: 'background.paper' }}>

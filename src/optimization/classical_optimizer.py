@@ -104,7 +104,7 @@ class EfficientFrontierOptimizer(BaseOptimizer):
 
 
 # ---------------------------------------------------------------------------
-# Subset allocation & exact brute-force baseline (Task 3)
+# Subset allocation & exact brute-force baseline
 # ---------------------------------------------------------------------------
 
 def _resolve_subset_indices(
@@ -169,12 +169,10 @@ def allocate_subset(
     """
     Solve exact continuous mean-variance optimization on a chosen asset subset.
 
-    Why separate selection from allocation?
-    --------------------------------------
-    Quantum hardware/QAOA only needs 1 qubit per asset to pick WHICH K assets
-    to hold. Once the K assets are chosen, the weight allocation problem is a
-    tiny K-variable convex quadratic program that CVXPY solves to global
-    optimality in <1 ms while strictly respecting sum(w) == 1 and w <= max_weight.
+    With 1 qubit per asset selecting which K assets to hold, the weight
+    allocation over those K assets reduces to a small K-variable convex QP
+    that CVXPY solves to global optimality while enforcing sum(w) == 1 and
+    w <= max_weight.
 
     Returns
     -------
@@ -225,12 +223,9 @@ def brute_force_best_subset(
     """
     Enumerate all C(n, K) asset subsets, allocate each with CVXPY, and rank by utility.
 
-    Why we need this baseline:
-    --------------------------
-    Continuous Markowitz has NO cardinality constraint, so comparing a K-asset
-    solver against continuous Markowitz mixes two different feasible sets.
-    Enumerating all C(n, K) subsets gives the TRUE exact optimal K-asset
-    benchmark for small universes (e.g., C(10, 3) = 120 subsets).
+    Provides the exact optimal K-asset benchmark (e.g., C(10, 3) = 120 subsets)
+    for comparing against K-cardinality solvers, whereas continuous Markowitz
+    solves the unconstrained-cardinality relaxation.
     """
     problem.validate()
     n = problem.n_assets

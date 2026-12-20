@@ -1,7 +1,7 @@
 """
 tests/test_qaoa.py
 ==================
-Full test suite for src/quantum/qaoa.py — Phase 7.
+Full test suite for src/quantum/qaoa.py.
 
 Covers:
     - build_qaoa_circuit: structure, depth, parameterisation

@@ -1,6 +1,35 @@
 import axios from 'axios'
+import {
+  localChatWithCopilot,
+  localCompareSolvers,
+  localGetAssets,
+  localGetCorrelation,
+  localGetEfficientFrontier,
+  localGetExplanation,
+  localGetMarketData,
+  localGetPriceHistory,
+  localOptimizeClassical,
+  localOptimizeImprovedQAOA,
+  localOptimizeQAOA,
+} from './localEngine'
 
 const api = axios.create({ baseURL: '/api/v1', timeout: 300_000 })
+const USE_STATIC_ONLY = import.meta.env.VITE_STATIC_DEMO === 'true'
+
+async function withFallback<T>(remote: () => Promise<T>, fallback: () => T): Promise<T> {
+  if (USE_STATIC_ONLY) {
+    return fallback()
+  }
+  try {
+    return await remote()
+  } catch (err: any) {
+    const status = err?.response?.status
+    if (!err?.response || status === 404 || status >= 502) {
+      return fallback()
+    }
+    throw err
+  }
+}
 
 export interface AssetInfo {
   ticker: string
@@ -113,44 +142,77 @@ export interface CompareRequest {
 }
 
 export const getAssets = () =>
-  api.get<{ assets: AssetInfo[] }>('/assets').then(r => r.data.assets)
+  withFallback(
+    () => api.get<{ assets: AssetInfo[] }>('/assets').then(r => r.data.assets),
+    () => localGetAssets(),
+  )
 
 export const getMarketData = () =>
-  api.get<MarketDataResponse>('/market-data').then(r => r.data)
+  withFallback(
+    () => api.get<MarketDataResponse>('/market-data').then(r => r.data),
+    () => localGetMarketData(),
+  )
 
 export const getPriceHistory = (assets: string[], period = '1y') =>
-  api.get<PriceHistoryResponse>('/price-history', {
-    params: { assets: assets.join(','), period },
-  }).then(r => r.data)
+  withFallback(
+    () => api.get<PriceHistoryResponse>('/price-history', {
+      params: { assets: assets.join(','), period },
+    }).then(r => r.data),
+    () => localGetPriceHistory(assets, period),
+  )
 
 export const getCorrelation = (assets: string[]) =>
-  api.get<CorrelationResponse>('/correlation', {
-    params: { assets: assets.join(',') },
-  }).then(r => r.data)
+  withFallback(
+    () => api.get<CorrelationResponse>('/correlation', {
+      params: { assets: assets.join(',') },
+    }).then(r => r.data),
+    () => localGetCorrelation(assets),
+  )
 
 export const getEfficientFrontier = (assets: string[], n_points = 25) =>
-  api.get<EfficientFrontierResponse>('/efficient-frontier', {
-    params: { assets: assets.join(','), n_points },
-  }).then(r => r.data)
+  withFallback(
+    () => api.get<EfficientFrontierResponse>('/efficient-frontier', {
+      params: { assets: assets.join(','), n_points },
+    }).then(r => r.data),
+    () => localGetEfficientFrontier(assets, n_points),
+  )
 
 export const optimizeClassical = (req: ClassicalRequest) =>
-  api.post<OptimizeResponse>('/optimize/classical', req).then(r => r.data)
+  withFallback(
+    () => api.post<OptimizeResponse>('/optimize/classical', req).then(r => r.data),
+    () => localOptimizeClassical(req),
+  )
 
 export const optimizeQAOA = (req: QAOARequest) =>
-  api.post<OptimizeResponse>('/optimize/qaoa', req).then(r => r.data)
+  withFallback(
+    () => api.post<OptimizeResponse>('/optimize/qaoa', req).then(r => r.data),
+    () => localOptimizeQAOA(req),
+  )
 
 export const optimizeImprovedQAOA = (req: ImprovedQAOARequest) =>
-  api.post<OptimizeResponse>('/optimize/improved-qaoa', req).then(r => r.data)
+  withFallback(
+    () => api.post<OptimizeResponse>('/optimize/improved-qaoa', req).then(r => r.data),
+    () => localOptimizeImprovedQAOA(req),
+  )
 
 export const compareSolvers = (req: CompareRequest) =>
-  api.post<CompareResponse>('/compare', req).then(r => r.data)
+  withFallback(
+    () => api.post<CompareResponse>('/compare', req).then(r => r.data),
+    () => localCompareSolvers(req),
+  )
 
 export const getExplanation = (solver: string) =>
-  api.get<Record<string, unknown>>(`/explain/${solver}`).then(r => r.data)
+  withFallback(
+    () => api.get<Record<string, unknown>>(`/explain/${solver}`).then(r => r.data),
+    () => localGetExplanation(solver),
+  )
 
 export interface ChatResponse {
   response: string
 }
 
 export const chatWithCopilot = (message: string, solver: string) =>
-  api.post<ChatResponse>('/chat', { message, solver }).then(r => r.data)
+  withFallback(
+    () => api.post<ChatResponse>('/chat', { message, solver }).then(r => r.data),
+    () => localChatWithCopilot(message, solver),
+  )

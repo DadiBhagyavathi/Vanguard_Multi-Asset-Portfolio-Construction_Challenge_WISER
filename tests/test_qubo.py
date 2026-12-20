@@ -1,7 +1,7 @@
 """
 tests/test_qubo.py
 ==================
-Full test suite for src/quantum/qubo.py — Phase 5.
+Full test suite for src/quantum/qubo.py.
 
 Covers:
     - Binary encoding (bit_weights, encode_weight, decode_binary_weights,

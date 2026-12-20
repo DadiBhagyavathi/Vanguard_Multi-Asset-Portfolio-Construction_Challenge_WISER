@@ -18,7 +18,7 @@ from src.optimization.classical_optimizer import (
 )
 
 
-# ── Fixtures ──────────────────────────────────────────────────────────────────
+# Fixtures
 
 @pytest.fixture
 def simple_portfolio_input():
@@ -35,7 +35,7 @@ def simple_portfolio_input():
     )
 
 
-# ── Tests ─────────────────────────────────────────────────────────────────────
+# Tests
 
 def test_mean_variance_weights_sum_to_one(simple_portfolio_input):
     """Optimal weights must sum to 1 (budget constraint)."""

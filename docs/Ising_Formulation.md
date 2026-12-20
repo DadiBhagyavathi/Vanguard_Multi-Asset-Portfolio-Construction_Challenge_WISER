@@ -275,10 +275,9 @@ E_QUBO(x=[1,0,1]) = Q_{00}·1 + Q_{22}·1 + 2·Q_{02}·1·1
                   = 2.0 + 1.5 + 2·0.5 = 5.0
 ```
 
-The Ising energy H(s) = 1.95 ≠ 5.0 — this is expected because the example
-Q above is illustrative only. The actual Phase 5 Q matrix (40×40) satisfies
-the round-trip identity exactly, verified by `run_ising.py` with
-max reconstruction error < 1e-8.
+The Ising energy H(s) = 1.95 != 5.0 — this is expected because the example
+Q above is illustrative only. The 40x40 QUBO matrix satisfies the round-trip
+identity with max reconstruction error < 1e-8 (verified in `tests/test_ising.py`).
 
 ---
 

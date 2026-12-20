@@ -1,7 +1,7 @@
 """
-Improved QAOA — Phase 8 (Legacy 20-Qubit Weight-Bits Pipeline)
-==============================================================
-Enhances the baseline Phase 7 QAOASolver with five improvements, each
+Improved QAOA (20-Qubit Weight-Bits Pipeline)
+=============================================
+Enhances the baseline QAOASolver with five improvements, each
 independently switchable:
 
   1. Heuristic starting angles
@@ -418,7 +418,7 @@ def _solve_classical_mvo(problem: PortfolioInput, max_weight: float = 0.40) -> n
 
 class ImprovedQAOASolver:
     """
-    Enhanced QAOA solver with five practical improvements over the Phase 7 baseline.
+    Enhanced QAOA solver with five improvements over the standard QAOA baseline.
 
     Improvements (all independently switchable via ImprovedQAOAConfig):
         1. Warm-start initialisation

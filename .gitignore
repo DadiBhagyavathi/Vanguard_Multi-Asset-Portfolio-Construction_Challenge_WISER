@@ -1,4 +1,4 @@
-# ── Python ────────────────────────────────────────────────────────────────────
+# Python
 __pycache__/
 *.py[cod]
 *.pyo
@@ -12,64 +12,50 @@ build/
 venv/
 env/
 
-# ── Jupyter ───────────────────────────────────────────────────────────────────
+# Jupyter
 .ipynb_checkpoints/
 *.ipynb_checkpoints
 
-# ── Environment & Secrets ─────────────────────────────────────────────────────
+# Environment & Secrets
 .env
 .env.*
 !.env.example
 *.key
 *.pem
 
-# ── Data & Outputs ────────────────────────────────────────────────────────────
-# Exclude raw data entirely
+# Data & Outputs
 datasets/raw/
-# Exclude all generated processed data CSVs, keeping only assets.csv config template
 datasets/processed/*.csv
 !datasets/processed/assets.csv
 datasets/demo/
-# Experiment outputs
 experiments/results/*.json
 experiments/results/*.csv
-diag_output.txt
 
-# ── IDE & OS ──────────────────────────────────────────────────────────────────
+# IDE & OS
 .vscode/
 .idea/
 *.DS_Store
 Thumbs.db
 
-# ── Testing & Coverage ────────────────────────────────────────────────────────
+# Testing & Coverage
 .pytest_cache/
 .coverage
 htmlcov/
 coverage.xml
 
-# ── Node (Co-Pilot Frontend) ──────────────────────────────────────────────────
+# Node (Co-Pilot Frontend)
 copilot/frontend/node_modules/
 copilot/frontend/.next/
 copilot/frontend/dist/
 copilot/frontend/build/
 
-# ── Misc ──────────────────────────────────────────────────────────────────────
+# Logs & Temp
 *.log
+logs/
 *.tmp
 *.bak
 ~$*
 *~$*
 
-# ── Dev Scratch files ─────────────────────────────────────────────────────────
-diag.py
-probe_aer.py
-probe_circuit.png
-probe_param.py
-test_backend.py
-generate_demo_outputs.py
-generate_paper_assets.py
-run_ising.py
-run_qubo.py
-requirements-data.txt
-run_backend.bat
+# Local launchers
 start.bat

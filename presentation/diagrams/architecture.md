@@ -47,14 +47,14 @@ Classical MVO (CVXPY)              QUBO Encoding (src/quantum/qubo.py)
 |0⟩ ─H─ RZZ(γ) ─ RX(2β) ─ Measure
 ```
 
-## Improvement Stack (Phase 8)
+## Improvement Stack
 
 ```
-Baseline QAOA (Phase 7)
-    + Warm-start (Egger 2021)
-    + Adaptive penalties (3× spectral norm)
+Baseline QAOA
+    + Heuristic starting angles
+    + Adaptive penalties (objective bound)
     + Multi-start COBYLA (3 starts)
     + Portfolio repair (clip + normalize)
     + Explainable summary
-= Improved QAOA (Phase 8)
+= Improved QAOA
 ```

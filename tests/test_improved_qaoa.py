@@ -1,7 +1,7 @@
 """
 tests/test_improved_qaoa.py
 ============================
-Full test suite for src/quantum/improved_qaoa.py — Phase 8.
+Full test suite for src/quantum/improved_qaoa.py.
 
 Covers:
     - warm_start_params: shape, finiteness, range

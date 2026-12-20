@@ -1,7 +1,18 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { OptimizeResponse, CompareResponse } from '../api/client'
+import {
+  localChatWithCopilot,
+  localCompareSolvers,
+  localGetAssets,
+  localGetCorrelation,
+  localGetEfficientFrontier,
+  localGetMarketData,
+  localOptimizeClassical,
+  localOptimizeImprovedQAOA,
+  localOptimizeQAOA,
+} from '../api/localEngine'
 
-// ── Fixtures ───────────────────────────────────────────────────────────────
+// Fixtures
 
 const mockResult: OptimizeResponse = {
   solver: 'Classical MVO',
@@ -42,7 +53,7 @@ const mockCompare: CompareResponse = {
   },
 }
 
-// ── Export CSV logic ───────────────────────────────────────────────────────
+// Export CSV logic
 
 function buildCSVRows(result: OptimizeResponse): string[][] {
   return [
@@ -126,7 +137,7 @@ describe('Compare CSV row builder', () => {
   })
 })
 
-// ── Portfolio metrics validation ───────────────────────────────────────────
+// Portfolio metrics validation
 
 describe('portfolio metrics', () => {
   it('weights sum to 1.0', () => {
@@ -163,7 +174,7 @@ describe('portfolio metrics', () => {
   })
 })
 
-// ── Comparison logic ───────────────────────────────────────────────────────
+// Comparison logic
 
 describe('comparison summary', () => {
   it('identifies correct best solver', () => {
@@ -202,7 +213,7 @@ describe('comparison summary', () => {
   })
 })
 
-// ── API client type checks ─────────────────────────────────────────────────
+// API client type checks
 
 describe('API response structure', () => {
   it('OptimizeResponse has required fields', () => {
@@ -241,7 +252,7 @@ describe('API response structure', () => {
   })
 })
 
-// ── Theme values (pure data, no DOM needed) ────────────────────────────────
+// Theme values (pure data, no DOM needed)
 
 describe('theme constants', () => {
   const EXPECTED_PRIMARY = '#00d4ff'
@@ -258,5 +269,90 @@ describe('theme constants', () => {
 
   it('background is dark', () => {
     expect(EXPECTED_BG).toBe('#0a0e1a')
+  })
+})
+
+describe('client-side fallback engine', () => {
+  it('loads all 10 assets and market data', () => {
+    const assets = localGetAssets()
+    const market = localGetMarketData()
+    expect(assets.length).toBe(10)
+    expect(market.tickers.length).toBe(10)
+    expect(market.expected_returns['NVDA']).toBeGreaterThan(0.4)
+  })
+
+  it('computes classical MVO satisfying sum=1 and max_weight', () => {
+    const res = localOptimizeClassical({
+      assets: ['AAPL', 'MSFT', 'NVDA', 'GOOGL', 'JPM'],
+      risk_aversion: 2.0,
+      max_weight: 0.4,
+      budget: 100000,
+      transaction_cost: 0.001,
+      solver: 'mean_variance',
+    })
+    const total = res.allocations.reduce((s, a) => s + a.weight, 0)
+    expect(Math.abs(total - 1.0)).toBeLessThan(1e-4)
+    expect(res.metrics.max_weight).toBeLessThanOrEqual(0.4001)
+    expect(res.metrics.sharpe_ratio).toBeGreaterThan(0.5)
+  })
+
+  it('computes Improved QAOA feasible K-asset portfolio', () => {
+    const res = localOptimizeImprovedQAOA({
+      assets: ['AAPL', 'MSFT', 'NVDA', 'GOOGL', 'JPM'],
+      risk_aversion: 2.0,
+      max_weight: 0.4,
+      budget: 100000,
+      transaction_cost: 0.001,
+      solver: 'mean_variance',
+      p_layers: 1,
+      shots: 256,
+      max_iter: 40,
+      cardinality: 3,
+      n_bits: 2,
+      n_starts: 2,
+      use_warm_start: true,
+      use_adaptive_penalties: true,
+      use_repair: true,
+    })
+    const total = res.allocations.reduce((s, a) => s + a.weight, 0)
+    expect(Math.abs(total - 1.0)).toBeLessThan(1e-4)
+    expect(res.metrics.n_assets_selected).toBeLessThanOrEqual(3)
+  })
+
+  it('runs QAOA and compares all three solvers', () => {
+    const qaoa = localOptimizeQAOA({
+      assets: ['AAPL', 'MSFT', 'NVDA'],
+      risk_aversion: 0.5,
+      max_weight: 0.5,
+      budget: 100000,
+      transaction_cost: 0.001,
+      solver: 'mean_variance',
+      p_layers: 1,
+      shots: 128,
+      max_iter: 20,
+      cardinality: 2,
+      n_bits: 2,
+    })
+    expect(qaoa.solver).toBe('QAOA')
+    const cmp = localCompareSolvers({
+      assets: ['AAPL', 'MSFT', 'NVDA', 'GOOGL', 'JPM'],
+      risk_aversion: 0.5,
+      max_weight: 0.4,
+      budget: 100000,
+    })
+    expect(cmp.summary.ranking.length).toBe(3)
+  })
+
+  it('computes correlation diagonal = 1 and efficient frontier', () => {
+    const corr = localGetCorrelation(['AAPL', 'MSFT', 'NVDA'])
+    expect(corr.matrix[0][0]).toBeCloseTo(1, 3)
+    expect(corr.matrix[1][1]).toBeCloseTo(1, 3)
+    const ef = localGetEfficientFrontier(['AAPL', 'MSFT', 'NVDA'], 10)
+    expect(ef.points.length).toBe(10)
+  })
+
+  it('answers copilot chat queries', () => {
+    const reply = localChatWithCopilot('Why NVDA?', 'improved-qaoa')
+    expect(reply.response).toContain('NVDA')
   })
 })

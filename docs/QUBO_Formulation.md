@@ -91,7 +91,7 @@ Step 1: remainder = 0.75
 
 Result: x = [1, 1, 0, 0]
 
-Decode check: 0.5×1 + 0.25×1 + 0.125×0 + 0.0625×0 = 0.75 ✓
+Decode check: 0.5×1 + 0.25×1 + 0.125×0 + 0.0625×0 = 0.75 (valid)
 ```
 
 ---
@@ -346,8 +346,8 @@ E = xᵀQx  (computed numerically)
 Return contribution:  −(0.250×1 + 0.064×1) = −0.314
 Risk contribution:    λ·wᵀΣw = 2×(0.5²×0.2163 + 2×0.5×0.5×0.0519 + 0.5²×0.0297)
                              = 2×(0.0541 + 0.0260 + 0.0074) = 0.1749
-Budget penalty:       10×(0.5+0.5−1)² = 0.0   ← constraint satisfied ✓
-Cardinality penalty:  10×(1+1−2)² = 0.0        ← constraint satisfied ✓
+Budget penalty:       10×(0.5+0.5−1)² = 0.0   (constraint satisfied)
+Cardinality penalty:  10×(1+1−2)² = 0.0        (constraint satisfied)
 Max weight penalty:   5×(0.5−0.2)² + 5×(0.5−0.2)² = 5×0.09 + 5×0.09 = 0.90
 
 Total energy E ≈ −0.314 + 0.175 + 0.0 + 0.0 + 0.90 = 0.761
@@ -361,50 +361,27 @@ exceed `w_max = 0.20`.
 
 ## 7. Running the Implementation
 
-### Prerequisites
-
-```
-pip install numpy pandas matplotlib seaborn
-```
-
-### Generate All Results
-
-Run the following script from the project root:
-
 ```python
-# run_qubo.py  — place in project root and execute with:
-# python run_qubo.py
-
-import numpy as np
-import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
 from pathlib import Path
+import pandas as pd
 
 from src.optimization.portfolio_model import PortfolioInput
 from src.quantum.qubo import QUBOConfig, build_qubo_matrix, validate_qubo_matrix, sample_energy
 
-# ── Load data ────────────────────────────────────────────────────────────────
 PROCESSED = Path("datasets/processed")
-RESULTS   = Path("results/qubo")
-RESULTS.mkdir(parents=True, exist_ok=True)
-
 er  = pd.read_csv(PROCESSED / "expected_returns.csv",  index_col="Ticker")
 cov = pd.read_csv(PROCESSED / "covariance_matrix.csv", index_col="Ticker")
-tc  = pd.read_csv(PROCESSED / "transaction_costs.csv", index_col="Ticker")
 
 tickers = er.index.tolist()
 mu      = er["Expected_Return"].values.astype(float)
 sigma   = cov.loc[tickers, tickers].values.astype(float)
 
-# ── Build QUBO ───────────────────────────────────────────────────────────────
 problem = PortfolioInput(
     assets=tickers,
     expected_returns=mu,
     covariance_matrix=sigma,
     risk_aversion=2.0,
 )
-
 config = QUBOConfig(
     n_bits=4,
     cardinality=5,
@@ -417,117 +394,7 @@ config = QUBOConfig(
 Q = build_qubo_matrix(problem, config)
 report = validate_qubo_matrix(Q)
 energy_report = sample_energy(Q, len(tickers), config.n_bits, n_samples=1000, seed=42)
-
-# ── Save qubo_matrix.csv ─────────────────────────────────────────────────────
-n, B = len(tickers), config.n_bits
-labels = [f"{tickers[i//B]}_b{i%B}" for i in range(n*B)]
-pd.DataFrame(Q, index=labels, columns=labels).to_csv(
-    RESULTS / "qubo_matrix.csv", float_format="%.6f"
-)
-print("Saved: results/qubo/qubo_matrix.csv")
-
-# ── Save qubo_statistics.csv ─────────────────────────────────────────────────
-stats = {
-    "n_assets":        len(tickers),
-    "n_bits":          config.n_bits,
-    "n_variables":     n * B,
-    "matrix_shape":    f"{n*B}x{n*B}",
-    "is_symmetric":    report["is_symmetric"],
-    "is_finite":       report["is_finite"],
-    "min_value":       report["min_value"],
-    "max_value":       report["max_value"],
-    "diagonal_min":    report["diagonal_min"],
-    "diagonal_max":    report["diagonal_max"],
-    "frobenius_norm":  report["frobenius_norm"],
-    "sample_min_energy":  energy_report["min_energy"],
-    "sample_max_energy":  energy_report["max_energy"],
-    "sample_mean_energy": energy_report["mean_energy"],
-}
-pd.DataFrame([stats]).T.rename(columns={0: "value"}).to_csv(
-    RESULTS / "qubo_statistics.csv"
-)
-print("Saved: results/qubo/qubo_statistics.csv")
-
-# ── Save constraint_penalties.csv ────────────────────────────────────────────
-penalties = {
-    "constraint":  ["budget", "cardinality", "max_weight"],
-    "coefficient": [config.penalty_budget, config.penalty_cardinality, config.penalty_max_weight],
-    "form":        ["A·(Σwᵢ−1)²", "B·(Σzᵢ−K)²", "C·Σᵢ(wᵢ−w_max)²"],
-    "parameter":   [f"target=1.0", f"K={config.cardinality}", f"w_max={config.max_weight}"],
-}
-pd.DataFrame(penalties).to_csv(RESULTS / "constraint_penalties.csv", index=False)
-print("Saved: results/qubo/constraint_penalties.csv")
-
-# ── Save qubo_heatmap.png ────────────────────────────────────────────────────
-fig, ax = plt.subplots(figsize=(14, 12))
-sns.heatmap(
-    Q,
-    ax=ax,
-    cmap="RdBu_r",
-    center=0,
-    xticklabels=labels,
-    yticklabels=labels,
-    linewidths=0.3,
-    linecolor="gray",
-    cbar_kws={"label": "Q value", "shrink": 0.8},
-)
-ax.set_title(
-    f"QUBO Matrix — {len(tickers)} Assets × {config.n_bits} Bits = {n*B} Variables\n"
-    f"λ={problem.risk_aversion}  A={config.penalty_budget}  "
-    f"B={config.penalty_cardinality}  C={config.penalty_max_weight}  "
-    f"K={config.cardinality}",
-    fontsize=13, pad=14,
-)
-ax.tick_params(axis="x", rotation=90, labelsize=7)
-ax.tick_params(axis="y", rotation=0,  labelsize=7)
-
-# Draw asset boundary lines
-for i in range(1, len(tickers)):
-    ax.axhline(i * B, color="black", linewidth=1.2)
-    ax.axvline(i * B, color="black", linewidth=1.2)
-
-plt.tight_layout()
-fig.savefig(RESULTS / "qubo_heatmap.png", dpi=150, bbox_inches="tight")
-plt.close()
-print("Saved: results/qubo/qubo_heatmap.png")
-
-# ── Console summary ──────────────────────────────────────────────────────────
-print("\n" + "="*52)
-print("  QUBO CONSTRUCTION SUMMARY")
-print("="*52)
-print(f"  Assets          : {len(tickers)}")
-print(f"  Bits per weight : {config.n_bits}")
-print(f"  Total variables : {n*B}  (qubits required)")
-print(f"  Matrix shape    : {Q.shape}")
-print(f"  Symmetric       : {report['is_symmetric']}")
-print(f"  Finite          : {report['is_finite']}")
-print(f"  Min Q value     : {report['min_value']:.4f}")
-print(f"  Max Q value     : {report['max_value']:.4f}")
-print(f"  Frobenius norm  : {report['frobenius_norm']:.4f}")
-print(f"  Sample min E    : {energy_report['min_energy']:.4f}")
-print(f"  Sample mean E   : {energy_report['mean_energy']:.4f}")
-print("="*52)
-print("\nPhase 5 complete. Q matrix ready for Phase 6 (Ising).")
 ```
-
-### Run Command
-
-```bash
-cd c:\Users\dell\Desktop\Vanguard_Project\Quantum-Portfolio-Optimization-WISER
-python run_qubo.py
-```
-
-### Expected Console Output
-
-```
-Saved: results/qubo/qubo_matrix.csv
-Saved: results/qubo/qubo_statistics.csv
-Saved: results/qubo/constraint_penalties.csv
-Saved: results/qubo/qubo_heatmap.png
-
-====================================================
-  QUBO CONSTRUCTION SUMMARY
-====================================================
   Assets          : 10
   Bits per weight : 4
   Total variables : 40  (qubits required)

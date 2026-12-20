@@ -68,12 +68,9 @@ def bitstring_to_bits(bitstring: str) -> np.ndarray:
 
 def dicke_statevector(n: int, K: int) -> np.ndarray:
     """
-    Build the exact equal-superposition statevector |D_K^n> of all weight-K bitstrings.
+    Build the equal-superposition statevector |D_K^n> of all weight-K bitstrings.
 
-    Why we need this:
-    -----------------
-    The XY mixer only swaps '1's between qubits, so starting in |D_K^n> keeps
-    the quantum state strictly inside the feasible K-asset subspace.
+    Starting in |D_K^n> keeps the XY-mixer state inside the feasible K-asset subspace.
     """
     if K < 0 or K > n:
         raise ValueError(f"K must be in [0, {n}], got {K}")
@@ -97,12 +94,9 @@ def _apply_xy_pair(qc: QuantumCircuit, beta_k: Any, i: int, j: int) -> None:
 
 def apply_xy_ring_mixer(qc: QuantumCircuit, beta_k: Any, n_qubits: int) -> None:
     """
-    Apply one layer of the XY ring mixer on pairs (0,1),(2,3).. then (1,2),(3,4).. and (n-1,0).
-
-    Why even-then-odd pairing?
-    --------------------------
-    Grouping non-overlapping pairs keeps gate depth low and lets adjacent swaps
-    move excitations around the full ring while strictly conserving Hamming weight.
+    Apply one layer of the XY ring mixer on even pairs (0,1),(2,3)...,
+    odd pairs (1,2),(3,4)..., and wrap-around (n-1,0) to keep circuit depth low
+    while preserving Hamming weight.
     """
     for i in range(0, n_qubits - 1, 2):
         _apply_xy_pair(qc, beta_k, i, i + 1)

@@ -1,7 +1,7 @@
 """
 tests/test_ising.py
 ===================
-Full test suite for src/quantum/ising.py — Phase 6.
+Full test suite for src/quantum/ising.py.
 
 Covers:
     - QUBO -> Ising conversion (qubo_to_ising)
@@ -577,11 +577,11 @@ class TestSampleIsingEnergy:
 # ---------------------------------------------------------------------------
 
 class TestFullScaleIsingModel:
-    """Integration tests using the actual 10-asset Phase 2B data."""
+    """Integration tests using the processed 10-asset dataset."""
 
     @pytest.fixture(scope="class")
     def full_model(self) -> IsingModel:
-        """Build the 40-spin Ising model from Phase 2B data."""
+        """Build the 40-spin Ising model from the processed dataset."""
         processed = Path("datasets/processed")
         import pandas as pd
         er  = pd.read_csv(processed / "expected_returns.csv",  index_col=0)

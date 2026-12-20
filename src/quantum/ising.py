@@ -1,6 +1,6 @@
 """
-Ising Hamiltonian Formulation — Phase 6
-========================================
+Ising Hamiltonian Formulation
+=============================
 Converts a QUBO matrix Q into an equivalent Ising Hamiltonian via the
 standard variable substitution:
 
@@ -15,7 +15,7 @@ where:
     h_i     — local magnetic field acting on spin i    (linear bias)
     offset  — constant energy shift (irrelevant to optimisation)
 
-This form is the direct input to QAOA circuit construction (Phase 7)
+This form is the direct input to QAOA circuit construction
 and is compatible with quantum annealing hardware (D-Wave).
 
 Derivation summary
@@ -138,7 +138,7 @@ class IsingModel:
         ))
         lines = [
             "=" * 54,
-            "  ISING MODEL SUMMARY — Phase 6",
+            "  ISING MODEL SUMMARY",
             "=" * 54,
             f"  Spins (N)          : {self.n_spins}",
             f"  Non-zero couplings : {n_couplings}",

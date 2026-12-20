@@ -1,5 +1,5 @@
 """
-QUBO Formulation — Phase 5
+QUBO Formulation
 ==========================
 Converts the continuous Markowitz portfolio optimization problem into a
 Quadratic Unconstrained Binary Optimization (QUBO) problem of the form:
@@ -30,10 +30,10 @@ where:
     Q_cardinality  — penalty for (Σzᵢ − K)² ≠ 0  (asset selection)
     Q_max_weight   — penalty for wᵢ > w_max
 
-Phase 6 input
--------------
-The Q matrix produced here is the direct input to the Ising Hamiltonian
-conversion in Phase 6 via the substitution xᵢ = (1 − sᵢ) / 2.
+Ising input
+-----------
+The Q matrix produced here is the input to the Ising Hamiltonian
+conversion via the substitution xᵢ = (1 − sᵢ) / 2.
 """
 
 from __future__ import annotations
@@ -475,7 +475,7 @@ def build_qubo_matrix(
     Returns
     -------
     Q : ndarray of shape (n*B, n*B)
-        Symmetric QUBO matrix. Direct input to Phase 6 (Ising conversion).
+        Symmetric QUBO matrix used as input to Ising conversion.
 
     Raises
     ------

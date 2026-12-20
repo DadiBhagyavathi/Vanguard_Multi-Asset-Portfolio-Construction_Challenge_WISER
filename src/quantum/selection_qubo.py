@@ -1,21 +1,9 @@
 """
 Selection QUBO Formulation (1 Qubit per Asset)
 ==============================================
-Replaces the 20-qubit weight-bit encoding with a clean 1-qubit-per-asset
-subset-selection QUBO.
-
-Why 1 qubit per asset instead of weight-bit discretization?
----------------------------------------------------------
-With B=2 bits per asset across 10 assets, the old QUBO needed 20 qubits and
-only gave weights in {0.0, 0.25, 0.50, 0.75}. That forced continuous rules like
-``sum(w) = 1`` and ``w_i <= 0.4`` into brittle quadratic penalties.
-
-Here, each binary variable ``z_i in {0, 1}`` simply answers:
-    z_i = 1  -> include asset i in the K-asset portfolio
-    z_i = 0  -> leave asset i out
-
-Once the quantum solver picks the K-asset subset, ``allocate_subset()`` solves
-the exact continuous weights with CVXPY in milliseconds.
+Binary subset-selection QUBO encoding where z_i in {0, 1} indicates whether
+asset i is included in the K-asset portfolio. Once the K-asset subset is
+selected, ``allocate_subset()`` computes exact continuous weights via CVXPY.
 
 Objective minimized:
     f(z) = lam * (z^T Sigma z) / K^2  -  (mu^T z) / K  +  P * (sum(z) - K)^2
@@ -70,16 +58,12 @@ def compute_selection_penalty(
     penalty_mult: float = 2.0,
 ) -> float:
     """
-    Compute the cardinality penalty P from an explicit objective bound.
+    Compute the cardinality penalty P from the single-asset objective bound:
 
-    Why this formula?
-    -----------------
-    Flipping one asset bit changes the return term by at most max|mu| / K
-    and the risk term by at most lam * max_i sum_j |Sigma_ij| / K^2 (up to
-    factor 2 for off-diagonal terms). Multiplying this bound by
-    ``penalty_mult`` (default 2.0) guarantees that violating ``sum(z) = K``
-    always costs more than any single-asset improvement in risk/return,
-    without needing an arbitrary hard-coded floor like 1.0.
+        P = penalty_mult * (max|mu| / K + lam * max_i sum_j |Sigma_ij| / K^2)
+
+    Multiplying this bound by ``penalty_mult`` (default 2.0) ensures that
+    violating ``sum(z) = K`` costs more than any single-asset objective gain.
     """
     lam = _validate_selection_inputs(problem, K, risk_aversion, penalty_mult)
     max_abs_mu = float(np.max(np.abs(problem.expected_returns)))

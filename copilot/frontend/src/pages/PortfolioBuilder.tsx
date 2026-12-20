@@ -186,7 +186,7 @@ export default function PortfolioBuilder() {
                     onChange={(_, v) => setNStarts(v as number)} marks sx={{ mb: 2 }} />
 
                   <FormGroup>
-                    <FormControlLabel control={<Switch checked={warmStart} onChange={e => setWarmStart(e.target.checked)} />} label="Warm Start" />
+                    <FormControlLabel control={<Switch checked={warmStart} onChange={e => setWarmStart(e.target.checked)} />} label="Heuristic Starting Angles" />
                     <FormControlLabel control={<Switch checked={adaptivePenalties} onChange={e => setAdaptivePenalties(e.target.checked)} />} label="Adaptive Penalties" />
                     <FormControlLabel control={<Switch checked={repair} onChange={e => setRepair(e.target.checked)} />} label="Portfolio Repair" />
                   </FormGroup>

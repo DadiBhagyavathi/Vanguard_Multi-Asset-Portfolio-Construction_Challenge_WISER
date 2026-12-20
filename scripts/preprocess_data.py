@@ -1,6 +1,6 @@
 """
-Phase 2B: Preprocessing Pipeline
-Converts raw Yahoo Finance OHLCV CSVs into clean financial datasets
+Data Preprocessing Pipeline
+Converts raw Yahoo Finance OHLCV CSVs into processed financial datasets
 for portfolio optimization.
 
 Outputs (datasets/processed/):

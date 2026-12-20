@@ -154,7 +154,7 @@ export default function Dashboard() {
                 {[
                   { title: 'Classical MVO', desc: 'Markowitz mean-variance optimization via CVXPY. Globally optimal, millisecond runtime.', color: '#00d4ff' },
                   { title: 'QAOA', desc: 'Quantum Approximate Optimization Algorithm. Encodes portfolio as QUBO → Ising → variational circuit.', color: '#7c4dff' },
-                  { title: 'Improved Hybrid QAOA', desc: 'Enhanced QAOA with warm-start, adaptive penalties, multi-start, and portfolio repair.', color: '#00e676' },
+                  { title: 'Improved Hybrid QAOA', desc: 'Enhanced QAOA with heuristic starting angles, adaptive penalties, multi-start, and portfolio repair.', color: '#00e676' },
                 ].map(item => (
                   <Grid item xs={12} md={4} key={item.title}>
                     <Box sx={{ p: 2, borderRadius: 2, border: `1px solid ${item.color}40`, bgcolor: `${item.color}08` }}>

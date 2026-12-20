@@ -33,7 +33,7 @@ Quantum-Portfolio-Optimization-WISER/
 │   │   └── schemas.py            # Pydantic request/response models
 │   ├── backend/
 │   │   ├── app.py                # FastAPI application
-│   │   ├── generate_sample_data.py  # Dataset generator
+│   │   ├── generate_demo_data.py # Synthetic demo dataset generator
 │   │   └── tests/
 │   │       └── test_api.py       # Backend API tests
 │   └── frontend/                 # React/Vite/TypeScript app
@@ -80,13 +80,13 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Generate sample dataset
+### 2. Generate demo dataset (optional, offline)
 
 ```bash
-python copilot/backend/generate_sample_data.py
+python copilot/backend/generate_demo_data.py
 ```
 
-This creates the following files in `datasets/processed/`:
+This creates synthetic demo files in `datasets/demo/` without overwriting `datasets/processed/`:
 - `assets.csv` — 10 assets with metadata
 - `expected_returns.csv` — annualized expected returns
 - `covariance_matrix.csv` — annualized covariance matrix
@@ -199,10 +199,10 @@ Optimized with COBYLA. Simulated with Qiskit Aer.
 
 ### Improved Hybrid QAOA
 Enhances QAOA with 5 improvements:
-1. **Warm-start** — γ₀ = arcsin(√w_max)/p, β₀ = π/(4p) (Egger et al. 2021)
-2. **Adaptive penalties** — proportional to spectral norm of risk sub-matrix
+1. **Heuristic starting angles** — γ₀ = arcsin(√w_max)/p, β₀ = π/(4p)
+2. **Adaptive penalties** — computed from objective improvement bound
 3. **Multi-start** — n_starts independent COBYLA runs
-4. **Portfolio repair** — clip, normalize, enforce max-weight
+4. **Portfolio repair** — clip, normalize, enforce max-weight (logs `raw_feasible` pre-repair)
 5. **Explainable summary** — structured explanation of every decision
 
 ---

@@ -1,7 +1,7 @@
 """
 scripts/download_data.py
 ========================
-Phase 2 — Data Acquisition
+Data Acquisition
 
 Downloads historical daily OHLCV market data from Yahoo Finance for the
 10-asset universe defined in datasets/processed/assets.csv and saves each
@@ -9,31 +9,10 @@ ticker as an individual CSV file in datasets/raw/yahoo_finance/.
 
 Usage
 -----
-    # Download all tickers (skip existing files)
     python scripts/download_data.py
-
-    # Force re-download even if files already exist
     python scripts/download_data.py --force
-
-    # Download a specific subset of tickers
     python scripts/download_data.py --tickers AAPL MSFT NVDA
-
-    # Override the start date
     python scripts/download_data.py --start 2015-01-01
-
-Design Notes
-------------
-- Each ticker is saved as a separate CSV so a single failure never corrupts
-  the rest of the dataset.
-- yfinance auto_adjust=True is used so that all OHLCV columns are
-  split- and dividend-adjusted. The resulting 'Close' column is the
-  adjusted close price and is renamed to 'Adj_Close' for downstream
-  consistency with preprocessor.py.
-- Retry logic wraps each download with up to MAX_RETRIES attempts and
-  exponential back-off to handle transient network failures.
-- The script is intentionally self-contained and has no dependency on
-  any other module in src/ so it can be run in a fresh environment with
-  only the packages in requirements-data.txt installed.
 """
 
 from __future__ import annotations
@@ -48,7 +27,7 @@ from pathlib import Path
 import pandas as pd
 import yfinance as yf
 
-# ── Constants ─────────────────────────────────────────────────────────────────
+# Constants
 
 # Root of the repository — two levels up from this script
 REPO_ROOT: Path = Path(__file__).resolve().parent.parent
@@ -70,7 +49,7 @@ RETRY_BASE_DELAY: float = 2.0
 # 10 years × ~252 trading days = ~2,520 rows. We use a conservative floor.
 MIN_VALID_ROWS: int = 100
 
-# ── Asset Universe ─────────────────────────────────────────────────────────────
+# Asset Universe
 
 @dataclass(frozen=True)
 class AssetDefinition:
@@ -94,7 +73,7 @@ ASSET_UNIVERSE: list[AssetDefinition] = [
     AssetDefinition("USO",   "United States Oil Fund LP",         "ETF",           "Commodities"),
 ]
 
-# ── Logging ───────────────────────────────────────────────────────────────────
+# Logging
 
 def _configure_logging() -> logging.Logger:
     """Configure and return the module-level logger."""
@@ -113,7 +92,7 @@ def _configure_logging() -> logging.Logger:
 
 logger = _configure_logging()
 
-# ── Core Download Logic ───────────────────────────────────────────────────────
+# Core Download Logic
 
 def _normalize_columns(df: pd.DataFrame, ticker: str) -> pd.DataFrame:
     """
@@ -278,7 +257,7 @@ def _download_single_ticker(
     return False, f"All {MAX_RETRIES} attempts failed. Last error: {last_error}"
 
 
-# ── Orchestration ─────────────────────────────────────────────────────────────
+# Orchestration
 
 @dataclass
 class DownloadResult:
@@ -314,7 +293,7 @@ def run_download_pipeline(
     for idx, ticker in enumerate(tickers, start=1):
         output_path = output_dir / f"{ticker}.csv"
 
-        logger.info("─" * 60)
+        logger.info("-" * 60)
         logger.info("[%d/%d] %s", idx, total, ticker)
 
         # Skip logic: a file is considered "already downloaded" only if it
@@ -339,9 +318,9 @@ def run_download_pipeline(
         results.append(DownloadResult(ticker=ticker, success=success, message=message))
 
         if success:
-            logger.info("[%s] ✓ %s", ticker, message)
+            logger.info("[%s] OK: %s", ticker, message)
         else:
-            logger.error("[%s] ✗ %s", ticker, message)
+            logger.error("[%s] FAIL: %s", ticker, message)
 
     return results
 
@@ -357,29 +336,29 @@ def _print_summary(results: list[DownloadResult], elapsed: float) -> None:
     successful = [r for r in results if r.success]
     failed = [r for r in results if not r.success]
 
-    print("\n" + "═" * 60)
+    print("\n" + "=" * 60)
     print("  DOWNLOAD SUMMARY")
-    print("═" * 60)
+    print("=" * 60)
     print(f"  Total   : {len(results)}")
     print(f"  Success : {len(successful)}")
     print(f"  Failed  : {len(failed)}")
     print(f"  Elapsed : {elapsed:.1f}s")
-    print("─" * 60)
+    print("-" * 60)
 
     if successful:
         print("  SUCCESSFUL:")
         for r in successful:
-            print(f"    ✓  {r.ticker:<6}  {r.message}")
+            print(f"    [OK]   {r.ticker:<6}  {r.message}")
 
     if failed:
         print("\n  FAILED:")
         for r in failed:
-            print(f"    ✗  {r.ticker:<6}  {r.message}")
+            print(f"    [FAIL] {r.ticker:<6}  {r.message}")
 
-    print("═" * 60 + "\n")
+    print("=" * 60 + "\n")
 
 
-# ── CLI ───────────────────────────────────────────────────────────────────────
+# CLI
 
 def _parse_args() -> argparse.Namespace:
     """Parse command-line arguments."""
@@ -388,9 +367,8 @@ def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="download_data.py",
         description=(
-            "Phase 2 — Data Acquisition\n"
-            "Downloads historical daily OHLCV data from Yahoo Finance\n"
-            "for the Quantum Portfolio Optimization project."
+            "Data Acquisition: Downloads historical daily OHLCV data from "
+            "Yahoo Finance for the Quantum Portfolio Optimization project."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -449,22 +427,22 @@ def _validate_tickers(requested: list[str]) -> list[str]:
     return [t.upper() for t in requested]
 
 
-# ── Entry Point ───────────────────────────────────────────────────────────────
+# Entry Point
 
 def main() -> None:
     """Main entry point for the data download pipeline."""
     args = _parse_args()
     tickers = _validate_tickers(args.tickers)
 
-    logger.info("═" * 60)
+    logger.info("=" * 60)
     logger.info("  Quantum Portfolio Optimization — Data Acquisition")
     logger.info("  WISER Global Quantum + AI Program 2026")
-    logger.info("═" * 60)
+    logger.info("=" * 60)
     logger.info("  Tickers    : %s", ", ".join(tickers))
     logger.info("  Start date : %s", args.start)
     logger.info("  Output dir : %s", args.output_dir)
     logger.info("  Force      : %s", args.force)
-    logger.info("═" * 60)
+    logger.info("=" * 60)
 
     start_time = time.perf_counter()
 

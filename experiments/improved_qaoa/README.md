@@ -1,6 +1,6 @@
 # Improved QAOA Experiments
 
-QAOA experiments with 5 practical enhancements over the Phase 7 baseline.
+QAOA experiments with 5 enhancements over the standard QAOA baseline.
 
 ## Improvements Applied
 
@@ -18,7 +18,7 @@ QAOA experiments with 5 practical enhancements over the Phase 7 baseline.
 |---|---|---|---|
 | Sharpe Ratio | 0.695 | 1.015 | **+0.320** |
 | Volatility | 42.5% | 18.8% | **−23.7%** |
-| Feasible weights | No (sum=2.0) | Yes (sum=1.0) | ✅ |
+| Feasible weights | No (sum=2.0) | Yes (sum=1.0) | Yes |
 
 ## How to Reproduce
 

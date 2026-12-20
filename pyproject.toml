@@ -12,7 +12,7 @@ requires-python = ">=3.10"
 keywords = ["quantum computing", "portfolio optimization", "QAOA", "QUBO", "finance"]
 
 [project.urls]
-Repository = "https://github.com/<your-org>/Quantum-Portfolio-Optimization-WISER"
+Repository = "https://github.com/DadiBhagyavathi/Vanguard_Multi-Asset-Portfolio-Construction_Challenge_WISER"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
